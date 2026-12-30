@@ -1,5 +1,6 @@
 /* 洞窟の形。画面と切りはなしてあり、テストできる。0:通れる 1:土 2:岩 3:かたい岩 9:ほれないかべ */
 import {DEEP,ROW_M,pickFind} from './rules.js';
+import {isJewel} from './data.js';
 export const COLS=23,ROWS=DEEP/ROW_M+2,MID=11,idx=(c,r)=>r*COLS+c;
 export function makeGrid(maxDepth,seen,rnd=Math.random){const g=new Uint8Array(COLS*ROWS),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),last=Math.min(ROWS-2,Math.floor(maxDepth/ROW_M)),inn=(c,r)=>c>0&&c<COLS-1&&r>0&&r<ROWS-1;
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const m=r*ROW_M,q=rnd();g[idx(c,r)]=!inn(c,r)?9:q<Math.max(.25,.75-m/500)?1:q<.93-m/1500?2:3}
@@ -12,6 +13,8 @@ export function makeGrid(maxDepth,seen,rnd=Math.random){const g=new Uint8Array(C
  /* 宝: 通れる場所（床の上）か、かべの中 */
  const items=[],used=new Set([idx(MID,1)]),put=(o,wantOpen)=>{for(let t=0;t<60;t++){const x=ri(1,COLS-2),k=idx(x,o.r),v=g[k];if(used.has(k)||v===9)continue;if(wantOpen?v!==0||g[idx(x,o.r+1)]===0:v===0||v===3)continue;used.add(k);items.push({...o,c:x,buried:!wantOpen});return true}return false};
  for(let r=2;r<=last;r++)for(let n=0;n<(r%3?1:2);n++){const key=pickFind(r*ROW_M,seen,rnd);if(key&&rnd()<.85)put({t:'find',r,key},rnd()<.6)||put({t:'find',r,key},false)}
+ /* 宝石や金・銀が1つもなければ、どれかを入れかえる */
+ const finds=items.filter(x=>x.t==='find');if(finds.length&&!finds.some(x=>isJewel(x.key))){const x=finds[ri(0,finds.length-1)];x.key=pickFind(x.r*ROW_M,seen,rnd,isJewel)||x.key}
  for(let r=2;r<=last;r++){if(rnd()<.55)put({t:'coin',r},rnd()<.7);if(r%7===4)put({t:'oil',r},true);if(r%11===9)put({t:'chest',r},false)}
  return{g,items,last}}
 /* 行き先までの道。ほれない所は通らない。土や岩は、時間がかかる所としてあつかう */

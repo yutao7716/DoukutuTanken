@@ -10,7 +10,7 @@ export function rankOf(xp){let r=1;while(r<RANK_MAX&&xp>=rankCost(r)){xp-=rankCo
 export const rankDepth=r=>Math.min(DEEP,45+(r-1)*15);
 /* あらわれる確率（もとの物に対して） */
 export const APPEAR={b:.1,g:.05};
-export function pickFind(depth,seen,rnd=Math.random){const L=FINDS.filter(f=>!kindOf(f[0])&&depth>=f[2]&&depth<=f[3]);if(!L.length)return null;
+export function pickFind(depth,seen,rnd=Math.random,only=()=>true){const L=FINDS.filter(f=>!kindOf(f[0])&&only(f[0])&&depth>=f[2]&&depth<=f[3]);if(!L.length)return null;
  const w=f=>f[6]*(seen.includes(f[0])?1:2),sum=L.reduce((n,f)=>n+w(f),0);let q=rnd()*sum,f=L[0];for(const x of L){f=x;q-=w(x);if(q<0)break}
  const v=rnd(),t=v<APPEAR.g?'@g':v<APPEAR.g+APPEAR.b?'@b':'';return f[0]+t}
 /* めずらしさ 1〜4 */

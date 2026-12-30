@@ -29,6 +29,8 @@
 GitHub Pages で、`main` の内容をそのまま公開できます([Settings → Pages](https://github.com/yutao7716/DoukutuTanken/settings/pages) で Branch を `main` / `/ (root)` にする)。
 アドレスは https://yutao7716.github.io/DoukutuTanken/ です。だれでも開けるページなので、本名などをコードに書かないでください。設定画面で入れた名前は、その端末の中だけに残ります。
 
+ファイルを直したら、`npm run version` で `version.json` を作り直してください(忘れると `npm test` が失敗します)。遊んでいる端末は、開いたときと10分ごとに `version.json` を見て、かわっていたら博物館にいるときに自動で読みこみ直します。遊んだ記録はそのまま残ります。
+
 ## 直す所
 
 | ファイル | 中身 |
@@ -40,6 +42,7 @@ GitHub Pages で、`main` の内容をそのまま公開できます([Settings �
 | `js/museum.js` | 博物館 |
 | `js/ruby.js` | ふりがな(漢字を足したら、ここにも足す。`npm test` でぬけがわかる) |
 | `js/main.js` | 画面と操作 |
+| `js/update.js` | 新しい版への自動の入れかえ |
 
 `kit.js` `fx.js` `ruby.js` `director.js` `wardrobe.js` `dress.js` `icons.js` `css/base.css` は、ふかよみ号のものをもとにしています。
 記録は、使っている端末のブラウザの中(localStorage)だけに保存します。3Dの表示には [three.js](https://threejs.org/)(MIT)を使い、`vendor/` に入れてあります。

@@ -104,9 +104,9 @@ const A={close,home(){close();go('home')},
  settings(){const s=S.set,seg=(k,L)=>`<div class="seg">${L.map(([v,n])=>`<button class="${String(s[k])===String(v)?'on':''}" data-a="setv" data-v="${k}/${v}">${n}</button>`).join('')}</div>`;card(`<h2>設定</h2><div class="l"><div class="sec">名前</div><input id="nm" class="inp" maxlength="8" value="${esc(s.name)}" aria-label="名前"><div class="sec">博物館の名前</div><input id="hn" class="inp" maxlength="14" value="${esc(s.hall)}" aria-label="博物館の名前"><div class="sec">ふりがな</div>${seg('ruby',[[true,'あり'],[false,'なし']])}<div class="sec">音</div>${seg('snd',[[true,'あり'],[false,'なし']])}<div class="sec">文字の大きさ</div>${seg('fs',[[0,'小'],[1,'中'],[2,'大']])}</div>${acts(btn('resetq','はじめから','w s'),btn('setok','とじる'))}`,{close:keepName})},
  setv(v){keepName();const[k,x]=v.split('/');S.set[k]=k==='fs'?+x:x==='true';setRuby(S.set.ruby);document.body.className='fs'+S.set.fs;save();draw();onClose=null;A.settings()},setok(){close()},
  resetq(){keepName();onClose=null;card(`<h2>はじめからにしますか？</h2><p>宝物もコインも、ぜんぶ消えます。もとにはもどせません。</p>${acts(btn('close','やめる','b'),btn('resetok','ぜんぶ消す','w'))}`)},resetok(){reset();setRuby(true);document.body.className='fs0';close();rebuild();dressMe();go('home');intro()}};
-function keepName(){const a=$('#nm'),b=$('#hn');if(!a)return;const h=S.set.hall;S.set.name=a.value.trim()||'こうた';S.set.hall=b.value.trim()||'たんけん博物館';save();if(h!==S.set.hall)rebuild();draw()}
+function keepName(){const a=$('#nm'),b=$('#hn');if(!a)return;const h=S.set.hall;S.set.name=a.value.trim()||'たんけんか';S.set.hall=b.value.trim()||'たんけん博物館';save();if(h!==S.set.hall)rebuild();draw()}
 function caseDone(){save();rebuild();snd('put');keep()}
-function intro(){card(`<h2>${esc(S.set.name)}の洞窟たんけん</h2><p>大きな洞窟の入口が見つかりました！<br>宝石や化石を集めて、自分だけの博物館を作ろう。</p>${acts(btn('introok','はじめる','big'))}`,{lock:1})}
+function intro(){card(`<h2>洞窟たんけん</h2><p>大きな洞窟の入口が見つかりました！<br>宝石や化石を集めて、自分だけの博物館を作ろう。</p>${acts(btn('introok','はじめる','big'))}`,{lock:1})}
 A.introok=()=>{S.intro=true;save();close();A.help()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.target.closest('button')||e.preventDefault();const own=e.target.closest('button');const t=own&&own.dataset.a?own:b;if(t.disabled)return;snd('tap');A[t.dataset.a]?.(t.dataset.v)});
 

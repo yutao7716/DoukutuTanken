@@ -37,10 +37,14 @@ export function makeCave(scene,{g,items}){const root=new THREE.Group();scene.add
  /* ほったときの、かけら */
  const bits=[],bg=rockGeo(.13,2,0);const burst=(x,y,c,n=8)=>{for(let i=0;i<n;i++){let b=bits.find(q=>q.t<=0);if(!b){if(bits.length>50)return;b={m:new THREE.Mesh(bg,mat(c)),v:V3(),t:0};root.add(b.m);bits.push(b)}b.m.material=mat(c,{roughness:1});b.m.visible=true;b.t=.7;b.m.position.set(x+(Math.random()-.5)*1.2,y+(Math.random()-.5)*1.2,1);b.v.set((Math.random()-.5)*5,Math.random()*4,Math.random()*3)}};
  const dig=(c,r)=>{g[idx(c,r)]=0;for(const ch of chunks){const j=(r-ch.r0+.5)*Q;if(j<-2*Q||j>(CH+2)*Q)continue;fill(ch,(c-.4)*Q|0,Math.ceil((c+2.4)*Q),Math.floor(j-1.6*Q),Math.ceil(j+1.6*Q))}for(const d of deco)if(d.sup===idx(c,r))d.o.visible=false,d.gone=true;burst(X(c),Y(r),ZONES[zoneAt(r*ROW_M)][3],14)};
+ /* 落ちてくる岩。赤い丸が出てから、2秒で落ちる */
+ const FALL=2,boulder=add(rockGeo(.62,4,1),mat(0x8d7a68,{roughness:1,flatShading:true}),0,0,1.5,root),ring=new THREE.Group();root.add(ring);tor(.95,.07,glow(0xff4a2e),0,0,1.75,ring);boulder.visible=ring.visible=false;let ft=-1,fx=0,fy=0;
+ const rockDrop=(x,y)=>{ft=0;fx=x;fy=y;ring.position.set(x,y,0);ring.visible=true};
+ const rockStep=dt=>{if(ft<0)return false;ft+=dt;ring.scale.setScalar(1+Math.sin(ft*14)*.09);const q=(ft-FALL+.55)/.55;boulder.visible=q>0;if(q>0){boulder.position.set(fx,fy+7.5*(1-q*q),1.5);boulder.rotation.set(ft*5,ft*2,ft*4)}else if(Math.random()<dt*9)burst(fx,fy+2.6,0x9a8066,1);if(ft<FALL)return false;ft=-1;boulder.visible=ring.visible=false;burst(fx,fy,0x9a8066,12);return true};
  /* 入口: 外の光とロープ */
  const ent=live(root);const sky=add(new THREE.PlaneGeometry(4.2,7),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,map:tex(128,128,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#a9c4d6');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(0,0,w,h);const s=x.createLinearGradient(0,0,w,0);s.addColorStop(0,'#000');s.addColorStop(.3,'rgba(0,0,0,0)');s.addColorStop(.7,'rgba(0,0,0,0)');s.addColorStop(1,'#000');x.fillStyle=s;x.fillRect(0,0,w,h)})}),0,1.6,-1.2,ent);sky.castShadow=false;
  const rope=add(new THREE.CylinderGeometry(.045,.045,1,7),mat(0xe0bd85,{roughness:1}),0,0,0,root);rope.visible=false;
- return{root,things,at,dig,burst,rope,
+ return{root,things,at,dig,burst,rope,rockDrop,rockStep,
   update(t,dt,x,y,R){for(const c of chunks)c.m.visible=Math.abs(c.m.userData.y-y)<CH*CELL/2+15;for(const d of deco)d.o.visible=!d.gone&&Math.abs(d.y-y)<15;
    for(const q of things){const dy=q.o.position.y-y,dist=Math.hypot(q.o.position.x-x,dy);if(q.got||Math.abs(dy)>15){q.o.visible=q.shine.visible=false;continue}const bur=at(q.c,q.r)!==0;q.o.visible=!bur;q.shine.visible=bur&&dist<R*.8;if(q.shine.visible)q.shine.children.forEach((s,k)=>s.scale.setScalar(Math.max(.01,Math.sin(t*3+q.i+k*2.1))));if(!bur){q.o.rotation.y=Math.sin(t*.9+q.i)*.45}}
    for(const b of bits)if(b.t>0){b.t-=dt;b.v.y-=14*dt;b.m.position.addScaledVector(b.v,dt);b.m.rotation.x+=dt*7;if(b.t<=0)b.m.visible=false}},

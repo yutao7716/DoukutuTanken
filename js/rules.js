@@ -8,11 +8,16 @@ export const rankCost=r=>120+(r-1)*40;
 export function rankOf(xp){let r=1;while(r<RANK_MAX&&xp>=rankCost(r)){xp-=rankCost(r);r++}return{rank:r,next:r<RANK_MAX?rankCost(r)-xp:0,rate:r<RANK_MAX?xp/rankCost(r):1}}
 /* ランクが上がるほど深くもぐれる */
 export const rankDepth=r=>Math.min(DEEP,45+(r-1)*15);
+/* 危険な道: ランクより深くまで行けて、とちゅうの深さから始まる。宝石や、大きな・きらきらの物が多い。
+   そのかわり岩が落ちてきて（当たると、あかりがへる）、あかりが切れるまでに帰らないと、最後にとった宝物を1つ落とす */
+export const RISK={more:45,start:10,hit:8,jewel:.4,lucky:2.5};
+export const riskDepth=r=>Math.min(DEEP,rankDepth(r)+RISK.more),riskStart=r=>Math.min(DEEP-60,rankDepth(r)-RISK.start);
+export function dropLast(S,g){const k=g.items.pop();if(!k)return'';const i=S.back.lastIndexOf(k);if(i>=0)S.back.splice(i,1);return k}
 /* あらわれる確率（もとの物に対して） */
 export const APPEAR={b:.1,g:.05};
-export function pickFind(depth,seen,rnd=Math.random,only=()=>true){const L=FINDS.filter(f=>!kindOf(f[0])&&only(f[0])&&depth>=f[2]&&depth<=f[3]);if(!L.length)return null;
+export function pickFind(depth,seen,rnd=Math.random,only=()=>true,lucky=1){const L=FINDS.filter(f=>!kindOf(f[0])&&only(f[0])&&depth>=f[2]&&depth<=f[3]);if(!L.length)return null;
  const w=f=>f[6]*(seen.includes(f[0])?1:2),sum=L.reduce((n,f)=>n+w(f),0);let q=rnd()*sum,f=L[0];for(const x of L){f=x;q-=w(x);if(q<0)break}
- const v=rnd(),t=v<APPEAR.g?'@g':v<APPEAR.g+APPEAR.b?'@b':'';return f[0]+t}
+ const v=rnd(),t=v<APPEAR.g*lucky?'@g':v<(APPEAR.g+APPEAR.b)*lucky?'@b':'';return f[0]+t}
 /* めずらしさ 1〜4 */
 export const rare=k=>Math.min(4,(F[k][6]>=7?1:F[k][6]>=4?2:3)+(kindOf(k)==='g'?2:kindOf(k)==='b'?1:0));
 export const sellPrice=k=>[0,20,40,80,150][rare(k)];
@@ -23,7 +28,7 @@ export function appeal(S){const f=S.cases.flatMap(c=>c.items);return 5+f.length*
 /* 探検1回ごとの入館料。何回でも探検できるので、問題に1つも答えずに帰ったときは入らない */
 export const fee=S=>20+Math.min(400,appeal(S));
 /* 持ち帰った物を足して、もらえた物を返す */
-export function finishTrip(S,g){const r0=rankOf(S.xp).rank,open=g.solved>0,out={fee:open?fee(S):0,guests:open?appeal(S):0,rank:0,xp:Math.round(g.deep)+g.fresh*NEW_XP+g.ok*OK_XP};
+export function finishTrip(S,g){const r0=rankOf(S.xp).rank,open=g.solved>0,out={fee:open?fee(S):0,guests:open?appeal(S):0,rank:0,xp:Math.round(open?g.deep:Math.max(0,g.deep-(g.start||0)))+g.fresh*NEW_XP+g.ok*OK_XP};
  S.guests+=out.guests;S.coins+=out.fee+g.coins;S.xp+=out.xp;S.best=Math.max(S.best,Math.round(g.deep));const r=rankOf(S.xp).rank;if(r>r0)out.rank=r;return out}
 /* 問題に答えたとき。first: 1回目で正かい */
 export function solved(S,g,k,first,cap){const fresh=!S.zukan.includes(k),keep=g.items.length<cap;g.solved++;if(first)g.ok++;

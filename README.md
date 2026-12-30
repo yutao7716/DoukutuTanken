@@ -24,6 +24,11 @@
 ビルドはいりません。`npm start` をして http://localhost:8000 を開きます(ファイルを直接開くと動きません)。
 `npm test` で、ルールと洞窟の形を試験します。
 
+## 公開
+
+GitHub Pages で、`main` の内容をそのまま公開できます([Settings → Pages](https://github.com/yutao7716/DoukutuTanken/settings/pages) で Branch を `main` / `/ (root)` にする)。
+アドレスは https://yutao7716.github.io/DoukutuTanken/ です。だれでも開けるページなので、本名などをコードに書かないでください。設定画面で入れた名前は、その端末の中だけに残ります。
+
 ## 直す所
 
 | ファイル | 中身 |

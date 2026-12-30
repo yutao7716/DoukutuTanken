@@ -5,6 +5,7 @@ import {FINDS,F,GEAR,CASE,HALL,DECOS,FLOORS,WALLS,ZONES} from '../js/data.js';
 import * as RU from '../js/rules.js';
 import {makeGrid,route,idx,COLS,ROWS,MID} from '../js/grid.js';
 import {plainKanji} from '../js/ruby.js';
+import {make} from '../tools/version.mjs';
 let n=0;const t=(name,f)=>{f();n++;console.log('ok',name)};
 const seeded=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const S0=()=>({coins:300,xp:0,zukan:[],count:{},back:[],hall:1,cases:[{size:1,items:[]}],gear:{pick:0,lamp:0,boots:0,bag:0},own:{},best:0,guests:0});
@@ -21,4 +22,5 @@ t('持っている宝物だけ売れる',()=>{const S=S0();S.back=['pot','bat','
 t('かざると人気が上がる',()=>{const S=S0(),a=RU.appeal(S);S.cases[0].items.push('pot');assert.ok(RU.appeal(S)>a);assert.equal(RU.canPut(S.cases[0],'skull'),false)});
 t('買い物: コインとランクが足りないと買えない',()=>{const S=S0();assert.equal(RU.buy(S,'hall',''),false);S.coins=99999;assert.equal(RU.buy(S,'hall',''),false);S.xp=1e6;for(let i=0;i<9;i++)RU.buy(S,'hall','');assert.equal(S.hall,4);for(let i=0;i<20;i++)RU.buy(S,'case','');assert.equal(S.cases.length,HALL[4][0]);S.coins=99999;for(let i=0;i<9;i++)RU.buy(S,'gear','pick');assert.equal(S.gear.pick,3);assert.equal(RU.buy(S,'deco','plant',DECOS),true);assert.deepEqual(S.own.deco,['plant'])});
 t('ランクが上がると深く行ける',()=>{assert.equal(RU.rankDepth(1),45);assert.equal(RU.rankDepth(18),300);assert.ok(RU.rankOf(1e9).rank===RU.RANK_MAX)});
+t('version.json が最新（ちがうときは npm run version）',()=>assert.deepEqual(JSON.parse(readFileSync(new URL('../version.json',import.meta.url),'utf8')),make()));
 console.log(n+'件すべて成功');

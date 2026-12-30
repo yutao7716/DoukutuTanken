@@ -13,6 +13,7 @@ import {makeDirector,animate,cheer} from './director.js';
 import {rb,setRuby} from './ruby.js';
 import {I} from './icons.js';
 import {$,snd,sparkle,confetti,toast,pic,forget,initThumbs,thumbKind,thumbs} from './fx.js';
+import {updateWhen,justUpdated} from './update.js';
 
 load();setRuby(S.set.ruby);document.body.className='fs'+S.set.fs;
 const ui=$('#ui'),bubs=$('#bubbles'),clamp=THREE.MathUtils.clamp,land=()=>innerWidth/innerHeight>1;
@@ -188,6 +189,6 @@ function loop(){const dt=Math.min(clock.getDelta(),.05);T+=dt;const n=thumbs(mod
  if(!n&&dt>.034)slow++;if(++frames>=150){if(slow>75&&quality>1){quality=Math.max(1,quality-.35);R.setPixelRatio(quality);R.setSize(innerWidth,innerHeight)}frames=slow=0}}
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);first=true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();clock.getDelta()});
-try{rebuild();dressMe();go('home');R.setAnimationLoop(loop);$('#load').remove();if(!S.intro)intro()}catch(e){console.error(e);$('#load p').textContent='読みこめませんでした。ページを開き直してください。'}
+try{rebuild();dressMe();go('home');R.setAnimationLoop(loop);$('#load').remove();updateWhen(()=>mode==='home'&&!busy());if(!S.intro)intro();else if(justUpdated())say('ゲームが新しくなりました！')}catch(e){console.error(e);$('#load p').textContent='読みこめませんでした。ページを開き直してください。'}
 /* 確認用 */
 if(/[?&]dev/.test(location.search))window.__t={cam,S:()=>S,A,go,save,near:()=>near,cave:()=>cave,grid:()=>grid,cell:()=>cell,setDest:d=>{dest=d;plan=null},setLeft:v=>left=v,got:()=>got,opts:()=>opts,mode:()=>mode,hero:()=>hero,info:()=>R.info.render,busy,rebuild,crowd,jump(c,r){cell=[c,r];hero.position.set(X(c),Y(r)-.93,.3);dest=plan=null;first=true},meet};

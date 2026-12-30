@@ -6,7 +6,7 @@ import {CAT,item,SKIN,HAIRC,FURC} from './dress.js';
 import * as RU from './rules.js';
 import {S,load,save,reset,rank,depthMax,owned} from './state.js';
 import {makeGrid,route,idx,MID,COLS} from './grid.js';
-import {makeCave,gearUp,X,Y,CELL} from './cave.js';
+import {makeCave,gearUp,swing,carry,X,Y,CELL} from './cave.js';
 import {makeFind} from './finds.js';
 import {AREA,buildMuseum,pushOut,GUESTS,makeGuest,makeCase,decoThumb,floorTex,wallTex} from './museum.js';
 import {makeDirector,animate,cheer} from './director.js';
@@ -155,7 +155,7 @@ function step(dt){/* 1マスずつ進む。じゃまな土や岩は、ほって�
  digT=digN=0;cell=n;plan.shift();if(!plan.length)dest=plan=null;moving=true;return n[1]!==Math.round(-(o.y+.93)/CELL)?'climb':'walk'}
 const zn=V3();
 function caveFrame(dt){const run=!busy(),o=hero.position;let st='idle';if(run){left-=dt;if(left<=0)return finish('ランプの油がなくなったので、帰ってきました');st=step(dt)}const m=clamp(-(o.y+.93)/CELL*RU.ROW_M,0,RU.DEEP);got.deep=Math.max(got.deep,m-RU.ROW_M);
- const base=o.y;animate(hero,T,st==='walk'||st==='climb');turnTo(hero,st==='climb'?Math.PI*.88:face?face*1.05:0,dt*10);const a=tool.arm;if(st==='dig')a.rotation.x=-1.5+Math.sin(T*24)*.9;else if(st==='climb')hero.userData.arms.forEach((q,i)=>q.rotation.x=-2.5+Math.sin(T*9+i*Math.PI)*.5);if(hero.userData.cheer===null||!hero.userData.cheer)o.y=base;else{hero.userData.lift=1;o.y=base}
+ const base=o.y;animate(hero,T,st==='walk'||st==='climb');turnTo(hero,st==='climb'?Math.PI*.88:face?face*1.05:0,dt*10);if(!hero.userData.cheer)carry(tool,T,st==='walk');if(st==='dig')swing(tool,.5+Math.sin(T*24)*.5);else if(st==='climb')hero.userData.arms.forEach((q,i)=>q.rotation.x=-2.5+Math.sin(T*9+i*Math.PI)*.5);if(hero.userData.cheer===null||!hero.userData.cheer)o.y=base;else{hero.userData.lift=1;o.y=base}
  /* 足場がない所では、ロープでぶら下がる */
  const c=cell[0];let rr=Math.round(-(o.y+.93)/CELL),top=rr;while(top>0&&!cave.at(c,top))top--;const hang=rr>0&&!cave.at(c,rr+1);cave.rope.visible=hang;if(hang){const y0=o.y+1,y1=Y(top)-.6;cave.rope.scale.y=Math.max(.1,y1-y0);cave.rope.position.set(o.x,(y0+y1)/2,-.45)}
  const lv=S.gear.lamp,low=clamp(left/12,.35,1),R0=9+lv*2.3;lampL.position.set(o.x+face*.9,o.y+2.1,4.6);lampL.distance=R0*1.75;lampL.intensity=(95+lv*30)*low*(1+Math.sin(T*13)*.02);fill.position.set(o.x,o.y+1,3);const z=zoneAt(m);lampL.color.lerp(new THREE.Color(ZONES[z][4]),dt*2);amb.intensity=(m<14?.75-.04*m:.17)+(z===4?.08:0);

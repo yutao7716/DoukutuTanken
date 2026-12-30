@@ -47,6 +47,11 @@ export function makeCave(scene,{g,items}){const root=new THREE.Group();scene.add
   free(){scene.remove(root);root.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.geometry.dispose()});mt.dispose()}}}
 
 /* ヘルメットとつるはし */
+const PICK=1.4;
+/* うでの動き。q: 0でふり上げ、1で前にふり下ろす。持って歩くときは、頭を前の上に向ける */
+export const swing=(t,q)=>t.arm.rotation.x=-2+q*1.35,carry=(t,T,walk)=>t.arm.rotation.x=-1.15+(walk?Math.sin(T*10)*.12:Math.sin(T*2)*.04);
 export function gearUp(me,S){const h=live(me.userData.head,0,['boy','girl'].includes(S.look.body)?.36:.3),y=mat([0xffc933,0xffc933,0xff8a3c,0xf4f7fb][S.gear.lamp],{roughness:.35});const s=add(new THREE.SphereGeometry(.56,28,14,0,PI*2,0,PI*.44),y,0,.06,-.02,h);s.scale.set(1,1.02,1);tor(.55,.05,y,0,.14,-.02,h).rotation.x=PI/2;box(.12,.05,.9,y,0,.6,-.02,h,.02);cyl(.13,.15,.13,metal(0x8b98a5),0,.36,.5,h,18).rotation.x=PI/2-.3;ball(.115,glow(0xfff6cf),0,.38,.56,h,[1,1,.5],14);bake(h);
- const p=live(me.userData.arms[1].userData.hand,0,-.05,.06),head=[mat(0xa47a4a),metal(0x9aa5b0),metal(0x5f7f9f,.2),mat(0x8ff0ff,{emissive:0x1d6a80,roughness:.08})][S.gear.pick];cyl(.035,.04,1.05,mat(0x8a5a30,{roughness:.9}),0,.28,0,p,10);taper([[0,.72,-.42],[0,.84,-.18],[0,.86,0],[0,.84,.18],[0,.72,.42]],t=>.02+.06*Math.sin(Math.max(.05,Math.min(.95,t))*PI),head,p,18,8);cyl(.07,.07,.14,metal(0x6b7682),0,.83,0,p,12);bake(p);p.scale.set(1.2,2.7,1.15);
+ const hold=live(me.userData.arms[1].userData.hand,0,-.03,.02),p=new THREE.Group(),head=[mat(0xa47a4a),metal(0x9aa5b0),metal(0x5f7f9f,.2),mat(0x8ff0ff,{emissive:0x1d6a80,roughness:.08})][S.gear.pick];cyl(.035,.04,1.05,mat(0x8a5a30,{roughness:.9}),0,.28,0,p,10);taper([[0,.72,-.42],[0,.84,-.18],[0,.86,0],[0,.84,.18],[0,.72,.42]],t=>.02+.06*Math.sin(Math.max(.05,Math.min(.95,t))*PI),head,p,18,8);cyl(.07,.07,.14,metal(0x6b7682),0,.83,0,p,12);bake(p);
+ /* 手はたてに つぶれた形なので、もとの形にもどしてから、えの下をにぎって、頭が前に出るように持つ */
+ me.updateMatrixWorld(true);const w=hold.getWorldScale(new THREE.Vector3);hold.scale.set(PICK/w.x,PICK/w.y,PICK/w.z);p.rotation.x=2;hold.add(p);
  return{pick:p,arm:me.userData.arms[1]}}

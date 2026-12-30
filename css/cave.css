@@ -19,3 +19,8 @@ html,body{background:#1a1210}
 .it .nm small{font-weight:600;color:#6d5440}
 .it .pic{position:relative}
 @media (max-width:560px){#toast{top:calc(122px + var(--sat));width:max-content}}
+
+/* 安全な道と、危険な道 */
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}.way{border:3px solid #a9d3bd;background:#f0faf3;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;align-items:center}.way h3{margin:0;font-size:1.15em;color:#24664f}.way p{margin:6px 0}.way .btn{margin-top:auto;background:linear-gradient(#5aa98a,#2f7d62);box-shadow:0 4px 0 #1f5a46}.way.risk{border-color:#eba28d;background:#fff1ea}.way.risk h3{color:#b5391a}.way.risk .btn{background:linear-gradient(#ee6a4a,#c23a1c);box-shadow:0 4px 0 #8c2711}
+#dep .rk{font-style:normal;background:#c23a1c;border-radius:8px;padding:1px 8px;display:inline-block;margin:4px 0 0 26px;text-shadow:none}
+@media (max-width:560px){.ways{gap:8px;margin-top:8px}.way{padding:8px 12px}.way p{margin:3px 0}.way .btn{margin-top:4px}}

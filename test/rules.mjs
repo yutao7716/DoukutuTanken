@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {FINDS,F,isJewel,GEAR,CASE,HALL,DECOS,FLOORS,WALLS,ZONES} from '../js/data.js';
 import * as RU from '../js/rules.js';
-import {makeGrid,route,idx,COLS,ROWS,MID} from '../js/grid.js';
+import {makeGrid,openAt,route,idx,COLS,ROWS,MID} from '../js/grid.js';
 import {plainKanji} from '../js/ruby.js';
 import {make} from '../tools/version.mjs';
 let n=0;const t=(name,f)=>{f();n++;console.log('ok',name)};
@@ -15,6 +15,9 @@ t('どの深さにも宝物がある',()=>{for(let m=10;m<=RU.DEEP;m+=5)assert.o
 t('漢字にはふりがながある',()=>{const src=readFileSync(new URL('../js/main.js',import.meta.url),'utf8').replace(/\/\*[^]*?\*\//g,'').replace(/[<>]/g,' ');const all=[...FINDS.flatMap(f=>[f[1],f[7],f[8],...f[9]]),...Object.values(GEAR).flatMap(g=>g[1].flatMap(x=>[x[0],x[4]])),...[...DECOS,...FLOORS,...WALLS].map(x=>x[1]),...ZONES.map(z=>z[0]),...Object.values(CASE).map(c=>c[0]),src];const miss=[...new Set(all.flatMap(plainKanji))];assert.deepEqual(miss,[])});
 t('洞窟は、最初のつるはしでも一番下まで行ける',()=>{for(let i=1;i<=200;i++){const d=RU.rankDepth(1+i%20),{g,items,last}=makeGrid(d,[],seeded(i*77));const ok=[...Array(COLS).keys()].some(c=>g[idx(c,last)]===0&&route(g,[MID,1],[c,last],1,last).at(-1)?.join()===c+','+last);assert.ok(ok,'洞窟'+i);assert.ok(items.filter(x=>x.t==='find').length>=5,'宝物が少ない'+i);for(const it of items){assert.ok(it.r<=last);assert.ok(g[idx(it.c,it.r)]<3)}}});
 t('はじめての洞窟にも、宝石か金・銀がある',()=>{for(let i=1;i<=300;i++){const{items}=makeGrid(RU.rankDepth(1),[],seeded(i*53)),L=items.filter(x=>x.t==='find'&&isJewel(x.key));assert.ok(L.length,'洞窟'+i);for(const x of items)if(x.key)assert.ok(x.r*RU.ROW_M>=F[x.key][2],x.key)}});
+t('危険な道: 深くて、高い物が多く、とちゅうから始まる',()=>{const worth=(risk,d)=>{let n=0,s=0;for(let i=1;i<=150;i++)for(const x of makeGrid(d,[],seeded(i*91),risk).items)if(x.key){n++;s+=RU.sellPrice(x.key)}return s/n};for(const r of[1,8,18,30]){assert.ok(RU.riskDepth(r)<=RU.DEEP&&RU.riskDepth(r)>=RU.rankDepth(r));assert.ok(worth(true,RU.riskDepth(r))>worth(false,RU.rankDepth(r))*1.3,'ランク'+r);const row=RU.riskStart(r)/RU.ROW_M+1,{g,last}=makeGrid(RU.riskDepth(r),[],seeded(r),true),c=openAt(g,row);assert.equal(g[idx(...c)],0);assert.ok(row<last)}});
+t('あかりが切れると、最後の1つだけ落とす',()=>{const S=S0(),g={items:['pot','bat']};S.back=['bat','pot','bat'];assert.equal(RU.dropLast(S,g),'bat');assert.deepEqual(S.back,['bat','pot']);assert.deepEqual(g.items,['pot']);assert.equal(RU.dropLast(S,{items:[]}),'');assert.equal(S.back.length,2)});
+t('危険な道に入ってすぐ帰っても、経験値は入らない',()=>{const S=S0();RU.finishTrip(S,{coins:0,items:[],fresh:0,ok:0,solved:0,deep:35,start:35});assert.equal(S.xp,0)});
 t('道はほれない岩を通らない',()=>{for(let i=1;i<60;i++){const{g,last}=makeGrid(200,[],seeded(i*31));let at=[MID,1];for(const q of route(g,at,[3,last],1,last)){assert.equal(Math.abs(q[0]-at[0])+Math.abs(q[1]-at[1]),1);assert.ok(g[idx(...q)]<=1);at=q}}});
 t('問題に答えると手に入り、いっぱいなら記録だけ',()=>{const S=S0(),g={coins:0,items:[],fresh:0,ok:0,solved:0,deep:50};for(let i=0;i<4;i++)var r=RU.solved(S,g,FINDS[i][0],true,3);assert.equal(S.back.length,3);assert.equal(S.zukan.length,4);assert.equal(r.keep,false);const c=S.coins,o=RU.finishTrip(S,g);assert.equal(S.coins,c+o.fee+g.coins);assert.ok(o.rank>1)});
 t('まちがえた後の正かいは、経験値のおまけに数えない',()=>{const S=S0(),g={coins:0,items:[],fresh:0,ok:0,solved:0,deep:0};RU.solved(S,g,'bat',false,3);assert.equal(g.ok,0);assert.equal(g.solved,1);assert.equal(S.back.length,1)});

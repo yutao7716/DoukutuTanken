@@ -1,0 +1,61 @@
+/* たんけん博物館。てんじケースは、決まった場所に順番にならぶ */
+import {THREE,V3,mat,metal,glow,add,ball,box,cyl,cone,cap,tor,lathe,taper,tex,css,mix,bake,live,dispose} from './kit.js';
+import {CASE,F,FLOORS,WALLS} from './data.js';
+import {makeFind,rockGeo} from './finds.js';
+import {makeDirector,animate} from './director.js';
+const PI=Math.PI;
+export const AREA={1:[17,12],2:[23,14],3:[30,15],4:[37,17]};
+const B=2.3;
+export const SLOTS={1:[[-5.2,B],[5.2,B]],2:[[-7.6,B],[7.6,B],[-4.4,8.2],[4.4,8.2]],3:[[-5.6,B],[5.6,B],[-11.6,B],[11.6,B],[-6,8.6],[6,8.6]],4:[[-6,B],[6,B],[-12.6,B],[12.6,B],[-3.6,9.2],[3.6,9.2],[-10.6,9.2],[10.6,9.2],[0,13.4]]};
+const pal=(L,id)=>L.find(x=>x[0]===id)||L[0];
+const T={};
+export const floorTex=id=>T['f'+id]||=tex(256,256,(x,w,h)=>{const c=pal(FLOORS,id)[4];x.fillStyle=css(c);x.fillRect(0,0,w,h);
+ if(id==='wood')for(let i=0;i<4;i++){for(let k=-1;k<2;k++){x.fillStyle=css(mix(c,[0xffffff,0x5b3413][(i+k+2)%2],.08+.05*((i*3+k+2)%3)));x.fillRect(k*170+i*57,i*64,168,62)}}
+ else if(id==='check')for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?'#3b4450':css(c);x.fillRect(i*64,j*64,64,64)}
+ else if(id==='stone')for(let i=0;i<4;i++)for(let j=0;j<3;j++){x.fillStyle=css(mix(c,(i*5+j*3)%4?0xffffff:0x39424c,.1+.05*((i+j)%3)));x.beginPath();x.roundRect(j*88+(i%2?-44:0)+3,i*64+3,82,58,9);x.fill();if(i%2&&j===2){x.beginPath();x.roundRect(223,i*64+3,82,58,9);x.fill()}}
+ else if(id==='night')for(let i=0;i<60;i++){x.fillStyle=['#fff','#ffe9a0','#a9d8ff'][i%3];x.beginPath();x.arc(i*97%256,i*53%256,i%5?1.2:3,0,7);x.fill()}
+ else for(let i=0;i<256;i+=16){x.fillStyle='rgba(255,210,120,.13)';x.fillRect(0,i,256,3);x.fillRect(i,0,3,256)}});
+export const wallTex=id=>T['w'+id]||=tex(256,256,(x,w,h)=>{const c=pal(WALLS,id)[4];x.fillStyle=css(c);x.fillRect(0,0,w,h);
+ if(id==='brick')for(let i=0;i<8;i++)for(let j=-1;j<4;j++){x.fillStyle=css(mix(c,(i+j*3)%3?0xffffff:0x5a2718,.12));x.fillRect(j*64+(i%2?32:0)+2,i*32+2,60,28)}
+ else if(id==='cave')for(let i=0;i<70;i++){x.fillStyle=i%2?'rgba(255,240,220,.08)':'rgba(20,10,10,.12)';x.beginPath();x.ellipse(i*83%256,i*47%256,12+i%22,9+i%13,i,0,7);x.fill()}
+ else if(id==='night')for(let i=0;i<70;i++){x.fillStyle=['#fff','#ffe9a0'][i%2];x.beginPath();x.arc(i*97%256,i*61%256,i%6?1:2.6,0,7);x.fill()}
+ else for(let i=0;i<256;i+=32){x.fillStyle='rgba(255,255,255,.13)';x.fillRect(i,0,16,256)}});
+/* 名ふだの字 */
+const label=(t,w=512,h=96,bg='#5b3a22',fg='#ffe9b8')=>tex(w,h,x=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#e0b04a';x.lineWidth=7;x.strokeRect(6,6,w-12,h-12);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let s=h*.52;do{x.font=`800 ${s}px "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif`;s-=2}while(x.measureText(t).width>w-44);x.fillText(t,w/2,h/2+2)});
+export function makeCase(c,i){const[,w,h,d,max]=CASE[c.size],g=new THREE.Group(),st=live(g),wd=mat(0x7a4a2a,{roughness:.55}),gd=metal(0xe0b04a,.3),y0=.9;box(w,.78,d,wd,0,.45,0,st,.06);box(w+.16,.12,d+.16,mat(0x55321c),0,.06,0,st,.03);box(w+.1,.09,d+.1,gd,0,.86,0,st,.02);box(w-.2,.03,d-.2,mat(0x2c3d63,{roughness:1}),0,.92,0,st,.01);
+ for(const a of[-1,1])for(const b of[-1,1])box(.07,h,.07,gd,a*(w/2-.04),y0+h/2,b*(d/2-.04),st,.01);box(w,.08,d,gd,0,y0+h+.04,0,st,.02);box(w-.14,.1,d-.14,glow(0xfff6dc),0,y0+h+.01,0,st,.01);
+ box(1.5,.3,.03,mat(0xffffff,{map:label('ケース '+(i+1))}),0,.45,d/2+.02,st,.01);bake(st);
+ const its=[],n=c.items.length,cols=Math.min(max,{1:3,2:3,3:4,4:6}[c.size]),rows=Math.ceil(max/cols);c.items.forEach((k,q)=>{const r=q/cols|0,m=makeFind(k),cw=(w-.3)/cols,bx=new THREE.Box3().setFromObject(m),s=bx.getSize(V3()),up=rows>1?(rows-1-r)*Math.min(.62,(h-.9)/Math.max(1,rows-1)):0,room=rows>1&&r===rows-1?h*.6:h-up-.1,sc=Math.min(1,cw*.94/s.x,Math.min(room,rows>1&&r?h*.62:h)/s.y);const o=live(g,-(w-.3)/2+cw*(q%cols+.5),y0+.05+up,rows>1?-(d-.7)/2+(d-.7)*(r/(rows-1)):0);m.scale.multiplyScalar(sc);m.position.y=-bx.min.y*sc;o.add(m);its.push(o);if(up)box(cw*.8,up,.45,mat(0x3a4f7c,{roughness:1}),0,-up/2,0,o,.02)});
+ const gl=add(new THREE.BoxGeometry(w-.06,h,d-.06),mat(0xdff4ff,{transparent:true,opacity:.1,roughness:.02,envMapIntensity:1.2,depthWrite:false}),0,y0+h/2,0,g);gl.castShadow=false;gl.renderOrder=5;gl.userData.live=true;
+ return{g,i,w,h,d,its}}
+const DECO={
+ plant(g){lathe([[0,0],[.3,0],[.4,.55],[.34,.55],[0,.5]],mat(0xd9764a),g);for(let i=0;i<11;i++){const a=i*2.4,l=.6+i%3*.22;taper([[0,.5,0],[Math.cos(a)*l*.4,.95+i%3*.2,Math.sin(a)*l*.4],[Math.cos(a)*l,.85+i%4*.22,Math.sin(a)*l]],t=>.02+.1*Math.sin(Math.min(1,t+.1)*PI),mat(i%2?0x3f9f58:0x59b86a),g,10,8,.35)}},
+ bench(g){const w=mat(0xa8703f);for(let i=0;i<3;i++)box(2.2,.08,.2,w,0,.55,-.24+i*.24,g);box(2.2,.18,.07,w,0,.95,-.36,g);for(const x of[-.9,.9]){box(.1,.55,.6,mat(0x3a4550),x,.27,0,g);box(.08,.55,.08,mat(0x3a4550),x,.8,-.36,g)}},
+ lamp(g){const m=mat(0x3a3f48,{roughness:.4});cyl(.3,.36,.12,m,0,.06,0,g);cyl(.05,.05,1.7,m,0,.95,0,g);cyl(.2,.2,.45,mat(0xffd67a,{emissive:0xffa62e}),0,2,0,g,8);cone(.3,.25,m,0,2.35,0,g,8);cyl(.23,.23,.06,m,0,1.75,0,g,8)},
+ cart(g){const m=metal(0x77828d,.5);for(const z of[-.35,.35])box(2.5,.07,.08,mat(0x59636e),0,.04,z,g);for(let i=0;i<5;i++)box(.18,.05,1.1,mat(0x7a5232),-1+i*.5,.02,0,g);box(1.5,.7,.95,m,0,.75,0,g,.08);box(1.62,.09,1.07,mat(0x4c5661),0,1.12,0,g,.03);for(const x of[-.45,.45])for(const z of[-.4,.4]){const w=cyl(.2,.2,.1,mat(0x343c46),x,.27,z,g,18);w.rotation.x=PI/2}const C=[0x9a55e0,0xffc93c,0x4fd0ff,0xe0364a,0x3fbf86];for(let i=0;i<9;i++)add(new THREE.DodecahedronGeometry(.2),mat(C[i%5],{roughness:.12,flatShading:true}),-.5+(i%4)*.33,1.2+(i%3)*.08,-.25+(i%3)*.25,g)},
+ banner(g){cyl(.3,.34,.1,mat(0x5b3a22),0,.05,0,g);cyl(.04,.04,2.6,mat(0xe0b04a),0,1.3,0,g);const f=box(1.1,1.5,.03,mat(0xc33a3f),.6,1.75,0,g,.01);add(new THREE.DodecahedronGeometry(.28),mat(0xffd76a,{roughness:.15,flatShading:true}),.6,1.8,.06,g).scale.z=.3;ball(.09,mat(0xe0b04a),0,2.64,0,g)},
+ globe(g){cyl(.4,.48,.1,mat(0x5b3a22),0,.05,0,g);cyl(.06,.1,.55,mat(0x7a4a2a),0,.35,0,g);const t=tex(256,128,(x,w,h)=>{x.fillStyle='#3a9bd8';x.fillRect(0,0,w,h);x.fillStyle='#63b866';for(const[a,b,c,d]of[[60,40,30,20],[78,85,14,26],[140,45,20,18],[145,80,18,24],[185,40,38,20],[215,90,16,10]]){x.beginPath();x.ellipse(a,b,c,d,.3,0,7);x.fill()}x.fillStyle='#fff';x.fillRect(0,0,w,7);x.fillRect(0,h-7,w,7)});ball(.6,mat(0xffffff,{map:t,roughness:.3}),0,1.25,0,g,null,36);const r=tor(.68,.035,metal(0xe0b04a),0,1.25,0,g,PI*1.1);r.rotation.z=-PI*.3},
+ crystal(g){const m=mat(0xb98cff,{roughness:.08,emissive:0x3a1a7a,flatShading:true}),n=mat(0x86e6ff,{roughness:.08,emissive:0x12506a,flatShading:true});add(rockGeo(.8,4,2),mat(0x6d6477,{flatShading:true,roughness:1}),0,.25,0,g).scale.y=.45;for(const[x,z,r,h,a,b]of[[0,0,.27,1.6,0,.04],[.4,.1,.2,1,.1,-.45],[-.42,.05,.2,1.15,.1,.4],[.1,.4,.17,.7,.5,-.1],[-.15,-.35,.17,1,-.4,.15]]){const p=new THREE.Group();p.position.set(x,.35,z);p.rotation.set(a,0,b);g.add(p);const q=x>0?n:m;cyl(r,r,h,q,0,h/2,0,p,6);cone(r,r*1.6,q,0,h+r*.8,0,p,6)}},
+ dino(g){const m=mat(0xeadcb8,{roughness:.8}),w=mat(0x5b3a22);box(4.4,.2,1.7,w,0,.1,0,g,.05);const S=[[-2,.95,0],[-1.2,1.35,0],[-.2,1.6,0],[.7,2,0],[1.15,2.75,0]];taper(S,t=>.05+.07*Math.sin(t*PI),m,g,30,8);const cv=new THREE.CatmullRomCurve3(S.map(p=>V3(...p)));for(let i=0;i<19;i++){const p=cv.getPoint(i/18);ball(.12-.03*Math.abs(i-10)/9,m,p.x,p.y+.06,0,g,null,8)}for(let i=0;i<6;i++)for(const s of[-1,1])taper([[-.4+i*.2,1.6+i*.07,0],[-.4+i*.2,1.3+i*.05,s*.42],[-.32+i*.2,.95+i*.07,s*.16]],[.045,.025],m,g,8,6);for(const s of[-1,1]){taper([[-.6,1.5,s*.12],[-.3,1.05,s*.36],[-.65,.7,s*.36],[-.4,.25,s*.36]],[.09,.055],m,g,12,8);for(const k of[-.14,0,.14])taper([[-.4,.26,s*.36],[-.1,.23,s*.36+k]],[.045,.02],m,g,4,6);taper([[.6,1.7,s*.2],[.85,1.45,s*.3],[1.05,1.55,s*.28]],[.04,.02],m,g,6,6)}
+  const h=new THREE.Group();h.position.set(1.15,2.55,0);h.scale.setScalar(1.15);g.add(h);const k=makeFind('skull').clone();k.scale.setScalar(1.05);k.position.set(.35,-.4,0);h.add(k)}};
+export const decoThumb=id=>{const g=new THREE.Group();DECO[id](g);return bake(g)};
+export function buildMuseum(S,pv={}){const[W,D]=AREA[S.hall],g=new THREE.Group(),st=live(g),fl=floorTex(pv.floor||S.floor),wl=wallTex(pv.wall||S.wall),fm=new THREE.MeshStandardMaterial({map:fl.clone(),roughness:.7,envMapIntensity:.3}),wm=new THREE.MeshStandardMaterial({map:wl.clone(),roughness:.95,envMapIntensity:.2});fm.map.wrapS=fm.map.wrapT=wm.map.wrapS=wm.map.wrapT=THREE.RepeatWrapping;fm.map.repeat.set(W/4,(D+2)/4);wm.map.repeat.set(W/4,1.5);fm.map.needsUpdate=wm.map.needsUpdate=true;
+ const f=add(new THREE.PlaneGeometry(W+2,D+4),fm,0,0,D/2,st);f.rotation.x=-PI/2;const hgt=6.2;add(new THREE.PlaneGeometry(W+2,hgt),wm,0,hgt/2,0,st);for(const s of[-1,1]){const w=add(new THREE.PlaneGeometry(D+3,hgt),wm,s*(W/2+.6),hgt/2,D/2,st);w.rotation.y=-s*PI/2}
+ const wd=mat(0x6b4129,{roughness:.6}),gd=metal(0xe0b04a,.35);box(W+2,.32,.12,wd,0,.16,.07,st);box(W+2,.28,.2,wd,0,hgt-.1,.1,st);for(const s of[-1,1]){box(.12,.32,D+3,wd,s*(W/2+.52),.16,D/2,st);for(const z of[.5,D*.5,D-.4]){cyl(.26,.3,hgt,mat(0xf1e3c4),s*(W/2+.25),hgt/2,z,st,20);cyl(.38,.38,.25,gd,s*(W/2+.25),.14,z,st,20);cyl(.38,.3,.25,gd,s*(W/2+.25),hgt-.4,z,st,20)}}
+ /* 洞窟の入口 */
+ const e=new THREE.Group();e.position.set(0,0,.1);st.add(e);const rk=[0x7d6c5f,0x92806f,0x6a5a50];for(let i=0;i<15;i++){const a=i/14*PI,x=Math.cos(a)*2,y=.3+Math.sin(a)*2.9;add(rockGeo(.62+.14*(i%3),i,2),mat(rk[i%3],{roughness:1,flatShading:true}),x,y,.15,e).scale.z=.8}const dk=add(new THREE.CircleGeometry(2,30),glow(0x17100f),0,1.3,.06,e);dk.scale.y=1.05;box(3.6,1.5,.04,glow(0x17100f),0,.7,.06,e,.01);const lg=add(new THREE.CircleGeometry(.95,24),glow(0x5b3317,.8),.2,.9,.1,e);lg.scale.y=1.2;for(const s of[-1,1]){cyl(.07,.05,.7,wd,s*2.95,1.9,.4,e,10);ball(.17,glow(0xffb03a),s*2.95,2.4,.4,e,[1,1.4,1],12);ball(.09,glow(0xfff2b0),s*2.95,2.36,.52,e,[1,1.4,1],10)}
+ const sg=box(4,.75,.12,mat(0xffffff,{map:label('洞窟の入口',512,96)}),0,4.42,.95,e,.02);for(const s of[-1,1])cyl(.025,.025,.9,gd,s*1.6,5,.9,e,6);box(Math.min(W*.6,11),.95,.1,mat(0xffffff,{map:label(S.set.hall,1024,96,'#7d2f2a')}),0,5.35,.12,st,.02);
+ for(const x of[-2.1,2.1]){cyl(.09,.13,1,gd,x,.5,1.9,st,14);ball(.13,gd,x,1.05,1.9,st)}const rug=box(3.4,.03,D-3,mat(0xa33238,{roughness:1}),0,.015,D/2+1.2,st,.01);rug.visible=S.floor!=='red';if(!rug.visible)st.remove(rug);
+ bake(st);
+ const cases=S.cases.map((c,i)=>{const[x,z]=SLOTS[S.hall][i],o=makeCase(c,i);o.x=x;o.z=z;o.g.position.set(x,0,z);g.add(o.g);return o});
+ /* かざりは、手前と横の決まった場所へ */
+ const ds=[],PT=[[-W/2+1.3,D-1.6,.4],[W/2-1.4,D-1.6,-.4],[-W/2+1.1,5.6,.6],[W/2-1.1,5.6,-.6],[-2.9,3.1,0],[W/2-3.6,D-1.2,0],[-W/2+3.9,D-1.2,0],S.hall>=3?[0,D-3.6,0]:[W/2-3,4.9,-.5]];
+ (S.own.deco||[]).forEach((id,i)=>{const o=decoThumb(id),[x,z,r]=id==='dino'?PT[7]:PT[i===7?6:i]||PT[0];o.position.set(x,0,z);o.rotation.y=r;g.add(o);ds.push({g:o,x,z,r:id==='dino'?2:.8})});
+ return{g,cases,decos:ds,W,D,update(t){for(const c of cases)c.its.forEach((o,k)=>{const m=o.children[0];m.rotation.y=Math.sin(t*.6+k)*.5})},free(){g.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.geometry.dispose()})}}}
+/* 物にぶつからないように、おし出す */
+export function pushOut(m,p,r=.45){p.x=Math.max(-m.W/2+.6,Math.min(m.W/2-.6,p.x));p.z=Math.max(1,Math.min(m.D-.5,p.z));for(const c of m.cases){const hx=c.w/2+r,hz=c.d/2+r,dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx)<hx&&Math.abs(dz)<hz){if(hx-Math.abs(dx)<hz-Math.abs(dz))p.x=c.x+Math.sign(dx||1)*hx;else p.z=c.z+Math.sign(dz||1)*hz}}
+ for(const d of m.decos){const dx=p.x-d.x,dz=p.z-d.z,q=Math.hypot(dx,dz);if(q<d.r+r*.5){const k=(d.r+r*.5)/(q||.01);p.x=d.x+dx*k;p.z=d.z+dz*k}}return p}
+/* お客さん */
+export const GUESTS=[['girl','女の子',0],['cat','ねこ',0],['boy','男の子',20],['dog','いぬ',35],['rabbit','うさぎ',55],['bear','くま',80],['penguin','ペンギン',110],['frog','カエル',150],['otter','ラッコ',200],['robot','ロボ',260]];
+export function makeGuest(k,i){const hu=k==='girl'||k==='boy';return makeDirector({body:k,skin:i%3,fur:i%3,hair:k==='girl'?'bob':'short',hairc:(i*3+1)%6,face:['round','smile'][i%2],outfit:['dress.y','tee.g','hoodie.r','stripe.b'][k==='girl'?0:1+i%3],hat:hu?'none':['none','cap.b'][i%2],glasses:'none',item:['balloon.r','none','none'][i%3],item2:'none',back:i%3===2?'bag.g':'none'})}
+export{animate,makeDirector};

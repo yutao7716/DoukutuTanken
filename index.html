@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>洞窟たんけん</title>
+<meta name="claude:search" content="洞窟を探検して、宝石・化石・洞窟の生き物を集め、自分の博物館を大きくする子ども向けの3Dゲーム。指でおした所へ進み、つるはしで土や岩をほる。見つけた物の説明を読んで問題に答えると手に入り、ケースにかざれる。">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="洞窟たんけん">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/cave.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="ui"></div>
+<div id="bubbles"></div>
+<div id="toast" role="status"></div>
+<div id="ov" hidden><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="load"><b>洞窟たんけん</b><p>洞窟のじゅんびをしています…</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

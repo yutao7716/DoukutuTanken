@@ -1,0 +1,21 @@
+/* 洞窟たんけんの色。base.css（ふかよみ号の水族館と同じ）に、上書きする */
+:root{--navy:#3b2618;--sea:#b06a2c;--deep:#7d4a1f;--aqua:#e0a83c;--line:#e6d7c1}
+html,body{background:#1a1210}
+.txt{text-shadow:0 1px 3px rgba(30,15,5,.9),0 0 8px rgba(30,15,5,.55)}
+.pill,#timer{background:rgba(48,28,16,.82)}#toast{background:rgba(48,28,16,.95)}
+.btn.b{background:linear-gradient(#5aa98a,#2f7d62);box-shadow:0 4px 0 #1f5a46,0 8px 14px rgba(40,20,5,.2)}
+#load{background:linear-gradient(#7a5236,#1a1210)}#ov{background:rgba(26,14,8,.66)}
+#card .pic,.it .pic{background:radial-gradient(circle at 50% 35%,#fff3d6,#cfa874)}
+.it{background:#fbf6ee}.it .two .p{background:#2f7d62}.it .two .t{background:#c0642a}.it .two button:disabled{background:#b8aea2}
+.it .pic.q{font-size:2em;font-weight:800;color:#fff;background:#8f7c69}.it[data-a],.pic[data-a]{cursor:pointer}
+.tabs{background:#f1e7d8}.tabs button{color:#6d5440;border-color:#e2d2ba}
+.bigi{display:grid;place-items:center;width:100%;height:100%}.bigi svg{width:62%;height:auto;max-height:90%}
+.tabs button.on{color:#c2521c}
+.stat{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+#gauge.cv{background:linear-gradient(#e8cf9f,#b98a57 30%,#5a5f96 65%,#b5391a)}
+.seg{display:inline-flex;background:#eadcc6;border-radius:14px;padding:4px;gap:4px}.seg button{padding:8px 18px;border-radius:11px;min-height:44px}.seg button.on{background:#fff;color:#c2521c;box-shadow:0 2px 5px rgba(60,30,10,.25)}
+.inp{font:inherit;font-weight:700;color:inherit;width:100%;border:3px solid #dcc9ab;border-radius:13px;padding:9px 12px;background:#fff;-webkit-user-select:text;user-select:text}
+#card .ch{border-color:#dcc9ab}#card .ch:active{background:#fff2dc}
+.it .nm small{font-weight:600;color:#6d5440}
+.it .pic{position:relative}
+@media (max-width:560px){#toast{top:calc(122px + var(--sat));width:max-content}}

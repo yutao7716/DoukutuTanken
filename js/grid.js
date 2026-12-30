@@ -1,0 +1,21 @@
+/* 洞窟の形。画面と切りはなしてあり、テストできる。0:通れる 1:土 2:岩 3:かたい岩 9:ほれないかべ */
+import {DEEP,ROW_M,pickFind} from './rules.js';
+export const COLS=23,ROWS=DEEP/ROW_M+2,MID=11,idx=(c,r)=>r*COLS+c;
+export function makeGrid(maxDepth,seen,rnd=Math.random){const g=new Uint8Array(COLS*ROWS),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),last=Math.min(ROWS-2,Math.floor(maxDepth/ROW_M)),inn=(c,r)=>c>0&&c<COLS-1&&r>0&&r<ROWS-1;
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const m=r*ROW_M,q=rnd();g[idx(c,r)]=!inn(c,r)?9:q<Math.max(.25,.75-m/500)?1:q<.93-m/1500?2:3}
+ const open=(c,r)=>{if(inn(c,r))g[idx(c,r)]=0};
+ /* 本道: 上から下まで、かならず歩いて行ける */
+ let c=MID;for(let r=1;r<ROWS-1;r++){open(c,r);if(r===1){for(let k=-2;k<=2;k++)open(MID+k,1);continue}const n=rnd()<.55?ri(1,5):0,s=c<4?1:c>COLS-5?-1:rnd()<.5?-1:1;for(let k=0;k<n&&c+s>1&&c+s<COLS-2;k++){c+=s;open(c,r)}}
+ /* 広間と、行きどまりのわき道 */
+ for(let r=4;r<ROWS-3;r+=ri(4,6)){const x=ri(4,COLS-5),w=ri(2,3);for(let a=-w;a<=w;a++)for(let b=-1;b<=1;b++)if(Math.abs(a)+Math.abs(b)<=w)open(x+a,r+b)}
+ for(let r=3;r<ROWS-2;r+=ri(2,3)){let x=ri(2,COLS-3),y=r;for(let k=0;k<ri(3,7);k++){open(x,y);rnd()<.8?x+=x<MID?(rnd()<.6?-1:1):(rnd()<.6?1:-1):y++;x=Math.max(1,Math.min(COLS-2,x))}}
+ /* 宝: 通れる場所（床の上）か、かべの中 */
+ const items=[],used=new Set([idx(MID,1)]),put=(o,wantOpen)=>{for(let t=0;t<60;t++){const x=ri(1,COLS-2),k=idx(x,o.r),v=g[k];if(used.has(k)||v===9)continue;if(wantOpen?v!==0||g[idx(x,o.r+1)]===0:v===0||v===3)continue;used.add(k);items.push({...o,c:x,buried:!wantOpen});return true}return false};
+ for(let r=2;r<=last;r++)for(let n=0;n<(r%3?1:2);n++){const key=pickFind(r*ROW_M,seen,rnd);if(key&&rnd()<.85)put({t:'find',r,key},rnd()<.6)||put({t:'find',r,key},false)}
+ for(let r=2;r<=last;r++){if(rnd()<.55)put({t:'coin',r},rnd()<.7);if(r%7===4)put({t:'oil',r},true);if(r%11===9)put({t:'chest',r},false)}
+ return{g,items,last}}
+/* 行き先までの道。ほれない所は通らない。土や岩は、時間がかかる所としてあつかう */
+export function route(g,from,to,power,last){const[c0,r0]=from,[c1,r1]=to,cost=v=>v===0?1:v>power?1e9:2+v*2,D=new Float32Array(COLS*ROWS).fill(1e9),P=new Int32Array(COLS*ROWS).fill(-1),B=[[]];const s=idx(c0,r0);D[s]=0;B[0].push(s);let best=s,bd=Math.abs(c1-c0)+Math.abs(r1-r0);
+ for(let d=0;d<B.length&&d<400;d++)for(const k of B[d]||[]){if(D[k]<d)continue;const c=k%COLS,r=k/COLS|0,h=Math.abs(c1-c)+Math.abs(r1-r);if(h<bd){bd=h;best=k}if(h===0){d=1e9;break}
+  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=c+a,y=r+b;if(x<0||y<1||x>=COLS||y>=ROWS||y>last)continue;const q=idx(x,y),n=d+cost(g[q]);if(n<D[q]){D[q]=n;P[q]=k;(B[n]||=[]).push(q)}}}
+ const L=[];for(let k=best;k!==s&&k>=0;k=P[k])L.push([k%COLS,k/COLS|0]);return L.reverse()}

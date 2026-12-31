@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{--navy:#17395a;--sea:#1786b8;--deep:#0f5d8d;--aqua:#59c9d6;--or:#ff7a3d;--ye:#ffd23f;--cream:#fffaf0;--line:#d5e3ea;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+:root{--navy:#17395a;--sea:#1786b8;--deep:#0f5d8d;--aqua:#59c9d6;--or:#ff7a3d;--ye:#ffd23f;--cream:#ebdfc9;--line:#d5e3ea;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 html,body{margin:0;height:100%;overflow:hidden;background:#16324c;color:var(--navy);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;font-size:16px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 body.fs1{font-size:18px}body.fs2{font-size:20px}
 #view canvas{display:block;position:fixed;inset:0;touch-action:none}

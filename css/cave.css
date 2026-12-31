@@ -30,3 +30,5 @@ html,body{background:#1a1210}
 .mats{display:flex;justify-content:center;gap:6px;padding:4px 6px 8px;flex-wrap:wrap}.mats span{display:flex;flex-direction:column;align-items:center;width:62px;font-size:.72em;text-align:center;opacity:.6}.mats span.ok{opacity:1}.mats img,.mats span>b{width:40px;height:40px;border-radius:10px;background:#ead8b8;display:grid;place-items:center;object-fit:contain}.mats em{font-style:normal;font-weight:700;line-height:1.35}.mats .ok em{color:#2f7d62}
 #comp b{display:inline-block;font-size:1.3em;line-height:1}#comp[hidden]{display:none}
 .grid.wide .pic{display:grid;place-items:center}.grid.wide .bigi{width:64px;height:64px;margin:0;display:grid;place-items:center}.grid.wide .bigi svg{width:60px;height:60px;display:block}
+/* 目がつかれないように、白い所を少し落ち着いた色にする */
+.panel{background:#ebdfc9}.it{background:#f5ecdc}.note{color:#4b5a66}

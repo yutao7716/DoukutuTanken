@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {FINDS,F,isJewel,GEAR,CASE,HALL,DECOS,CRAFT,PEAK,isLegend,baseOf,FLOORS,WALLS,ZONES} from '../js/data.js';
 import * as RU from '../js/rules.js';
 import {makeGrid,openAt,route,idx,COLS,ROWS,MID} from '../js/grid.js';
+import {layout,canPlace,cleanPos,AREA} from '../js/place.js';
 import {plainKanji} from '../js/ruby.js';
 import {make} from '../tools/version.mjs';
 let n=0;const t=(name,f)=>{f();n++;console.log('ok',name)};
@@ -25,6 +26,9 @@ t('何も答えずに帰ると、入館料は入らない',()=>{const S=S0(),o=R
 t('持っている宝物だけ売れる',()=>{const S=S0();S.back=['pot','bat','pot','pot'];S.cases[0].items=['bat'];const p=RU.sellPrice('pot');assert.equal(RU.sell(S,'pot'),p);assert.equal(RU.sell(S,'pot',9),p*2);assert.equal(RU.sell(S,'pot'),0);assert.equal(S.coins,300+p*3);assert.deepEqual(S.back,['bat']);assert.deepEqual(S.cases[0].items,['bat'])});
 t('道具作り: 材料がそろうと作れて、ふつうの物から使う',()=>{for(const[id,c]of Object.entries(CRAFT))for(const k in c[1])assert.ok(F[k]&&!isLegend(k),id+k);for(const k in PEAK)assert.ok(F[k],k);const S=S0();S.back=['coal@g','coal','ruby','coal@b'];assert.equal(RU.lampTime(S),60);assert.equal(RU.craft(S,'drill'),false);S.back.push('coal');assert.equal(RU.craft(S,'oil'),true);assert.deepEqual(S.back,['coal@g','ruby']);assert.equal(RU.lampTime(S),75);S.back.push('coal','coal','coal');assert.equal(RU.craft(S,'oil'),false);assert.equal(S.back.length,5)});
 t('伝説の宝物は、ごくまれに出て、いちばん高い',()=>{const r=seeded(5);let n=0;for(let i=0;i<20000;i++)if(isLegend(RU.pickFind(700,[],r)))n++;assert.ok(n>120&&n<300,n);for(const f of FINDS)if(!isLegend(f[0]))assert.ok(RU.sellPrice(f[0])<RU.sellPrice('sunstone'))});
+t('買った物を動かせる: 記録がなければ前と同じ場所、動かした物とは重ならない',()=>{const S={...S0(),hall:4,cases:[...Array(9)].map(()=>({size:4,items:[]})),own:{deco:DECOS.map(d=>d[0])}};const A=layout(S);assert.deepEqual([A[0].x,A[0].z,A[8].x,A[8].z],[-6,2.3,0,13.4]);assert.equal(A.length,17);
+ const s={...S0(),pos:{d_plant:[5.2,2.3,1]},own:{deco:['plant']},cases:[{size:1,items:[]},{size:1,items:[]}]};const L=layout(s),[c0,c1,p]=L;assert.deepEqual([p.x,p.z,p.r],[5.2,2.3,1]);assert.deepEqual([c0.x,c0.z],[-5.2,2.3]);assert.ok(canPlace(c1,c1.x,c1.z,L,1),'新しいケースは、あいている所へ');assert.ok(!canPlace(p,0,2,L,1),'入口の前には置けない');
+ s.pos.d_plant=[99,-9,0];const q=layout(s)[2];assert.ok(Math.abs(q.x)<AREA[1][0]/2&&q.z>0);assert.deepEqual(cleanPos({c0:[1,2,0],c1:['a',2,0],d_plant:[1,null,0],x:[1,2,3]}),{c0:[1,2,0]});assert.deepEqual(cleanPos(undefined),{})});
 t('かざると人気が上がる',()=>{const S=S0(),a=RU.appeal(S);S.cases[0].items.push('pot');assert.ok(RU.appeal(S)>a);assert.equal(RU.canPut(S.cases[0],'skull'),false)});
 t('買い物: コインとランクが足りないと買えない',()=>{const S=S0();assert.equal(RU.buy(S,'hall',''),false);S.coins=99999;assert.equal(RU.buy(S,'hall',''),false);S.xp=1e6;for(let i=0;i<9;i++)RU.buy(S,'hall','');assert.equal(S.hall,4);for(let i=0;i<20;i++)RU.buy(S,'case','');assert.equal(S.cases.length,HALL[4][0]);S.coins=99999;for(let i=0;i<9;i++)RU.buy(S,'gear','pick');assert.equal(S.gear.pick,3);assert.equal(RU.buy(S,'deco','plant',DECOS),true);assert.deepEqual(S.own.deco,['plant'])});
 t('ランクが上がると深く行ける',()=>{assert.equal(RU.rankDepth(1),45);assert.equal(RU.rankDepth(18),300);assert.equal(RU.rankDepth(37),965);assert.equal(RU.rankDepth(38),1000);for(let r=1;r<RU.RANK_MAX;r++){assert.ok(RU.rankDepth(r+1)>=RU.rankDepth(r));for(const m of RU.starts(r))assert.ok(m<RU.rankDepth(r))}assert.deepEqual(RU.starts(1),[0]);assert.equal(RU.starts(38).at(-1),900);assert.ok(RU.rankOf(1e9).rank===RU.RANK_MAX)});

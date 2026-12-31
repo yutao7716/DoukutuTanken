@@ -1,12 +1,11 @@
 /* たんけん博物館。てんじケースは、決まった場所に順番にならぶ */
 import {THREE,V3,mat,metal,glow,add,ball,box,cyl,cone,cap,tor,lathe,taper,tex,css,mix,bake,live,dispose} from './kit.js';
 import {CASE,F,FLOORS,WALLS} from './data.js';
+import {AREA,layout} from './place.js';
 import {makeFind,rockGeo} from './finds.js';
 import {makeDirector,animate} from './director.js';
 const PI=Math.PI;
-export const AREA={1:[17,12],2:[23,14],3:[30,15],4:[37,17]};
-const B=2.3;
-export const SLOTS={1:[[-5.2,B],[5.2,B]],2:[[-7.6,B],[7.6,B],[-4.4,8.2],[4.4,8.2]],3:[[-5.6,B],[5.6,B],[-11.6,B],[11.6,B],[-6,8.6],[6,8.6]],4:[[-6,B],[6,B],[-12.6,B],[12.6,B],[-3.6,9.2],[3.6,9.2],[-10.6,9.2],[10.6,9.2],[0,13.4]]};
+export{AREA};
 const pal=(L,id)=>L.find(x=>x[0]===id)||L[0];
 const T={};
 export const floorTex=id=>T['f'+id]||=tex(256,256,(x,w,h)=>{const c=pal(FLOORS,id)[4];x.fillStyle=css(c);x.fillRect(0,0,w,h);
@@ -47,11 +46,9 @@ export function buildMuseum(S,pv={}){const[W,D]=AREA[S.hall],g=new THREE.Group()
  const sg=box(4,.75,.12,mat(0xffffff,{map:label('洞窟の入口',512,96)}),0,4.42,.95,e,.02);for(const s of[-1,1])cyl(.025,.025,.9,gd,s*1.6,5,.9,e,6);box(Math.min(W*.6,11),.95,.1,mat(0xffffff,{map:label(S.set.hall,1024,96,'#7d2f2a')}),0,5.35,.12,st,.02);
  for(const x of[-2.1,2.1]){cyl(.09,.13,1,gd,x,.5,1.9,st,14);ball(.13,gd,x,1.05,1.9,st)}const rug=box(3.4,.03,D-3,mat(0xa33238,{roughness:1}),0,.015,D/2+1.2,st,.01);rug.visible=S.floor!=='red';if(!rug.visible)st.remove(rug);
  bake(st);
- const cases=S.cases.map((c,i)=>{const[x,z]=SLOTS[S.hall][i],o=makeCase(c,i);o.x=x;o.z=z;o.g.position.set(x,0,z);g.add(o.g);return o});
- /* かざりは、手前と横の決まった場所へ */
- const ds=[],PT=[[-W/2+1.3,D-1.6,.4],[W/2-1.4,D-1.6,-.4],[-W/2+1.1,5.6,.6],[W/2-1.1,5.6,-.6],[-2.9,3.1,0],[W/2-3.6,D-1.2,0],[-W/2+3.9,D-1.2,0],S.hall>=3?[0,D-3.6,0]:[W/2-3,4.9,-.5]];
- (S.own.deco||[]).forEach((id,i)=>{const o=decoThumb(id),[x,z,r]=id==='dino'?PT[7]:PT[i===7?6:i]||PT[0];o.position.set(x,0,z);o.rotation.y=r;g.add(o);ds.push({g:o,x,z,r:id==='dino'?2:.8})});
- return{g,cases,decos:ds,W,D,update(t){for(const c of cases)c.its.forEach((o,k)=>{const m=o.children[0];m.rotation.y=Math.sin(t*.6+k)*.5})},free(){g.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.geometry.dispose()})}}}
+ const spots=layout(S),cases=[],ds=[];
+ for(const p of spots){if(!p.id){const o=makeCase(S.cases[p.i],p.i);p.g=o.g;o.x=p.x;o.z=p.z;o.g.position.set(p.x,0,p.z);g.add(o.g);cases.push(o)}else{const o=decoThumb(p.id);p.g=o;o.position.set(p.x,0,p.z);o.rotation.y=p.r;g.add(o);ds.push({g:o,x:p.x,z:p.z,r:p.id==='dino'?2:.8})}}
+ return{g,spots,cases,decos:ds,W,D,update(t){for(const c of cases)c.its.forEach((o,k)=>{const m=o.children[0];m.rotation.y=Math.sin(t*.6+k)*.5})},free(){g.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.geometry.dispose()})}}}
 /* 物にぶつからないように、おし出す */
 export function pushOut(m,p,r=.45){p.x=Math.max(-m.W/2+.6,Math.min(m.W/2-.6,p.x));p.z=Math.max(1,Math.min(m.D-.5,p.z));for(const c of m.cases){const hx=c.w/2+r,hz=c.d/2+r,dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx)<hx&&Math.abs(dz)<hz){if(hx-Math.abs(dx)<hz-Math.abs(dz))p.x=c.x+Math.sign(dx||1)*hx;else p.z=c.z+Math.sign(dz||1)*hz}}
  for(const d of m.decos){const dx=p.x-d.x,dz=p.z-d.z,q=Math.hypot(dx,dz);if(q<d.r+r*.5){const k=(d.r+r*.5)/(q||.01);p.x=d.x+dx*k;p.z=d.z+dz*k}}return p}

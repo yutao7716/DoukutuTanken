@@ -2,8 +2,8 @@
 import {DEEP,ROW_M,pickFind,RISK} from './rules.js';
 import {isJewel} from './data.js';
 export const COLS=23,ROWS=DEEP/ROW_M+2,MID=11,idx=(c,r)=>r*COLS+c;
-export function makeGrid(maxDepth,seen,rnd=Math.random,risk=false){const pick=m=>risk?pickFind(m,seen,rnd,rnd()<RISK.jewel?isJewel:undefined,RISK.lucky):pickFind(m,seen,rnd),g=new Uint8Array(COLS*ROWS),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),last=Math.min(ROWS-2,Math.floor(maxDepth/ROW_M)),inn=(c,r)=>c>0&&c<COLS-1&&r>0&&r<ROWS-1;
- for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const m=r*ROW_M,q=rnd();g[idx(c,r)]=!inn(c,r)?9:q<Math.max(.25,.75-m/500)?1:q<.93-m/1500?2:3}
+export function makeGrid(maxDepth,seen,rnd=Math.random,risk=false,luck=1){const pick=m=>risk?pickFind(m,seen,rnd,rnd()<RISK.jewel?isJewel:undefined,RISK.lucky*luck):pickFind(m,seen,rnd,undefined,luck),g=new Uint8Array(COLS*ROWS),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),last=Math.min(ROWS-2,Math.floor(maxDepth/ROW_M)),inn=(c,r)=>c>0&&c<COLS-1&&r>0&&r<ROWS-1;
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const m=r*ROW_M,q=rnd();g[idx(c,r)]=!inn(c,r)?9:q<Math.max(.25,.75-m/500)?1:q<Math.max(.66,.93-m/1500)?2:3}
  const open=(c,r)=>{if(inn(c,r))g[idx(c,r)]=0};
  /* 本道: 上から下まで、かならず歩いて行ける */
  let c=MID;for(let r=1;r<ROWS-1;r++){open(c,r);if(r===1){for(let k=-2;k<=2;k++)open(MID+k,1);continue}const n=rnd()<.55?ri(1,5):0,s=c<4?1:c>COLS-5?-1:rnd()<.5?-1:1;for(let k=0;k<n&&c+s>1&&c+s<COLS-2;k++){c+=s;open(c,r)}}

@@ -24,3 +24,9 @@ html,body{background:#1a1210}
 .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}.way{border:3px solid #a9d3bd;background:#f0faf3;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;align-items:center}.way h3{margin:0;font-size:1.15em;color:#24664f}.way p{margin:6px 0}.way .btn{margin-top:auto;background:linear-gradient(#5aa98a,#2f7d62);box-shadow:0 4px 0 #1f5a46}.way.risk{border-color:#eba28d;background:#fff1ea}.way.risk h3{color:#b5391a}.way.risk .btn{background:linear-gradient(#ee6a4a,#c23a1c);box-shadow:0 4px 0 #8c2711}
 #dep .rk{font-style:normal;background:#c23a1c;border-radius:8px;padding:1px 8px;display:inline-block;margin:4px 0 0 26px;text-shadow:none}
 @media (max-width:560px){.ways{gap:8px;margin-top:8px}.way{padding:8px 12px}.way p{margin:3px 0}.way .btn{margin-top:4px}}
+.lifts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 10px}.way .lifts .btn{margin:0;min-width:64px;padding:8px 10px}
+/* 道具作り */
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.grid.wide .pic{height:84px;aspect-ratio:auto}
+.mats{display:flex;justify-content:center;gap:6px;padding:4px 6px 8px;flex-wrap:wrap}.mats span{display:flex;flex-direction:column;align-items:center;width:62px;font-size:.72em;text-align:center;opacity:.6}.mats span.ok{opacity:1}.mats img,.mats span>b{width:40px;height:40px;border-radius:10px;background:#ead8b8;display:grid;place-items:center;object-fit:contain}.mats em{font-style:normal;font-weight:700;line-height:1.35}.mats .ok em{color:#2f7d62}
+#comp b{display:inline-block;font-size:1.3em;line-height:1}#comp[hidden]{display:none}
+.grid.wide .pic{display:grid;place-items:center}.grid.wide .bigi{width:64px;height:64px;margin:0;display:grid;place-items:center}.grid.wide .bigi svg{width:60px;height:60px;display:block}

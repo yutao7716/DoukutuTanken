@@ -2,7 +2,7 @@
 import {THREE,V3,mat,metal,glow,add,ball,box,cyl,cone,cap,tor,lathe,taper,tex,bake,live,rng} from './kit.js';
 import {AREA} from './place.js';
 import {yardLayout} from './yard.js';
-import {wallTex} from './museum.js';
+import {wallTex,wallLook} from './museum.js';
 const PI=Math.PI,FONT='"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
 const sign=(t,w,h,bg,fg='#ffe9b8')=>tex(w,h,x=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#e0b04a';x.lineWidth=7;x.strokeRect(6,6,w-12,h-12);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let s=h*.56;do{x.font=`800 ${s}px ${FONT}`;s-=2}while(x.measureText(t).width>w-44);x.fillText(t,w/2,h/2+2)});
 /* 水。明るすぎない青緑に、ゆれる線 */
@@ -38,7 +38,7 @@ export function buildYard(S){const[W,D]=AREA.yard,g=new THREE.Group(),st=live(g)
  /* 石の道 */
  for(let i=0;i<26;i++){const o=cyl(.55+q()*.15,.6,.05,mat(i%3?0xb9ad98:0xa89d8a,{roughness:1}),(i%2?-.62:.62)+(q()-.5)*.2,.02,2+i*.8,st,7);o.rotation.y=q()*3}
  /* 博物館の正面 */
- const wl=wallTex(S.wall).clone();wl.wrapS=wl.wrapT=THREE.RepeatWrapping;wl.repeat.set(5,1.5);wl.needsUpdate=true;const wm=new THREE.MeshStandardMaterial({map:wl,roughness:.95,envMapIntensity:.2}),wd=mat(0x6b4129),gd=metal(0xb98f42,.45),col=mat(0xcfc2a6),rf=mat(0x7d4438,{roughness:1,flatShading:true}),HW=9;
+ const wl=wallTex(S.wall).clone();wl.wrapS=wl.wrapT=THREE.RepeatWrapping;wl.repeat.set(5,1.5);wl.needsUpdate=true;const wm=new THREE.MeshStandardMaterial({map:wl,...wallLook(S.wall)}),wd=mat(0x6b4129),gd=metal(0xb98f42,.45),col=mat(0xcfc2a6),rf=mat(0x7d4438,{roughness:1,flatShading:true}),HW=9;
  const f=new THREE.Mesh(new THREE.BoxGeometry(HW*2,6,8),wm);f.position.set(0,3,-4.1);f.castShadow=f.receiveShadow=true;st.add(f);box(HW*2+1,.4,9,wd,0,6.1,-4,st);const r=add(new THREE.CylinderGeometry(HW+1,HW+1,8.6,3),rf,0,6.3,-4.1,st);r.rotation.set(PI/2,0,0);r.scale.set(1,1,.22);r.rotation.order='YXZ';r.rotation.set(-PI/2,0,0);r.position.y=6.3+(HW+1)*.5*.22;
  for(const x of[-8,-5.6,-3,3,5.6,8]){cyl(.27,.32,5.6,col,x,3,.15,st,18);cyl(.42,.42,.26,gd,x,.3,.15,st,18);cyl(.42,.34,.26,gd,x,5.7,.15,st,18)}
  for(const x of[-6.8,-4.3,4.3,6.8]){box(1.35,2,.1,wd,x,2.9,.0,st);box(1.1,1.75,.06,mat(0xd9b871,{roughness:.4}),x,2.9,.05,st);box(.07,1.75,.08,wd,x,2.9,.07,st);box(1.1,.07,.08,wd,x,2.9,.07,st)}

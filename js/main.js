@@ -8,7 +8,7 @@ import {S,load,save,reset,rank,depthMax,owned} from './state.js';
 import {makeGrid,openAt,route,idx,MID,COLS} from './grid.js';
 import {makeCave,gearUp,swing,carry,X,Y,CELL} from './cave.js';
 import {makeFind} from './finds.js';
-import {AREA,buildMuseum,pushOut,GUESTS,makeGuest,makeCase,decoThumb,floorTex,wallTex} from './museum.js';
+import {AREA,buildMuseum,pushOut,GUESTS,makeGuest,makeCase,decoThumb,floorTex,wallTex,wallLook} from './museum.js';
 import {canPlace,inside} from './place.js';
 import {YARD,YARD_MAX,yardOf,yardNum,build,unbuild,turnYard} from './yard.js';
 import {buildYard,yardThumb,exitMat,startRide,SKY} from './garden.js';
@@ -44,9 +44,9 @@ function leaveVis(){vis=null;drop(host);host=null;rebuild()}
 function dressMe(L=S.look){const p=me?.position.clone()||V3(0,0,6),r=me?.rotation.y||0;drop(me);me=makeDirector(L);me.position.copy(p);me.rotation.y=r;hallS.add(me);forget('me')}
 function crowd(){const a=RU.appeal(S),L=GUESTS.filter(x=>a>=x[2]).map(x=>x[0]).slice(-Math.min(7,1+Math.ceil(S.cases.reduce((n,c)=>n+c.items.length,0)/2)));if(guests.map(v=>v.k).join()===L.join())return;guests.forEach(v=>drop(v.g));guests=L.map((k,i)=>{const g=makeGuest(k,i),p=pushOut(mus,{x:(Math.random()-.5)*(mus.W-3),z:4+Math.random()*(mus.D-5)});g.position.set(p.x,0,p.z);hallS.add(g);return{k,g,to:null,wait:Math.random()*4,say:4+i*5}})}
 /* 絵にする3D */
-const slab=(t,up)=>{const x=t.clone();x.needsUpdate=true;const g=new THREE.Group(),m=new THREE.Mesh(new THREE.BoxGeometry(2,up?2:.18,up?.18:2),new THREE.MeshStandardMaterial({map:x,roughness:.6}));m.position.y=up?1:.09;g.add(m);return g};
+const slab=(t,up,o)=>{const x=t.clone();x.needsUpdate=true;const g=new THREE.Group(),m=new THREE.Mesh(new THREE.BoxGeometry(2,up?2:.18,up?.18:2),new THREE.MeshStandardMaterial({map:x,roughness:.6,...o}));m.position.y=up?1:.09;g.add(m);return g};
 thumbKind('find',k=>({g:makeFind(k),ry:-.35,rx:.15,zoom:1.15}));
-thumbKind('deco',id=>{const g=decoThumb(id);return{g,free:()=>drop(g)}});thumbKind('floor',id=>{const g=slab(floorTex(id));return{g,rx:.6,free:()=>drop(g)}});thumbKind('wall',id=>{const g=slab(wallTex(id),true);return{g,free:()=>drop(g)}});
+thumbKind('deco',id=>{const g=decoThumb(id);return{g,free:()=>drop(g)}});thumbKind('floor',id=>{const g=slab(floorTex(id));return{g,rx:.6,free:()=>drop(g)}});thumbKind('wall',id=>{const g=slab(wallTex(id),true,id==='gold'?{...wallLook(id),envMapIntensity:2.4}:{});return{g,free:()=>drop(g)}});
 thumbKind('yard',id=>{const g=yardThumb(id);return{g,ry:-.45,rx:.25,zoom:1.05,free:()=>drop(g)}});
 thumbKind('case',n=>{const g=makeCase({size:+n,items:[]},0).g;return{g,free:()=>drop(g)}});
 thumbKind('gear',v=>{const[k,n]=v.split('/'),g=makeDirector({...S.look,hat:'cap.y',back:'none',item:'none'}),q={look:S.look,gear:{pick:0,lamp:0,boots:0,bag:0,[k]:+n}},h=gearUp(g,q);g.userData.slots.hat.visible=false;animate(g,1,false);if(k==='pick'){h.pick.removeFromParent();h.pick.scale.set(1,1,1);h.pick.rotation.set(0,1.2,-.6);const w=new THREE.Group();w.add(h.pick);return{g:w,ry:0,free:()=>{drop(w);drop(g)}}}return{g,fit:[g.userData.head],ry:-.3,rx:.05,zoom:1,free:()=>drop(g)}});

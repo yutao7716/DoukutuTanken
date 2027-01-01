@@ -35,7 +35,7 @@ html,body{background:#1a1210}
 #mvb{position:absolute;left:12px;right:12px;bottom:calc(16px + var(--sab));display:flex;flex-direction:column;align-items:center;pointer-events:none}#mvb p{margin:0;text-align:center}#mvb .acts{margin-top:8px}#mvb .btn{pointer-events:auto}
 @media (max-width:560px){#right .rd{width:58px;font-size:.68em;white-space:nowrap}#right .rd span{width:46px;height:46px}}
 /* 友だちと売り買い */
-.qrb{min-height:120px;display:grid;place-items:center}.qr{width:min(74vw,54vh,440px);height:auto;border-radius:12px;display:block}
+.qrb{min-height:120px;display:grid;place-items:center}.qr{width:min(80vw,62vh,560px);height:auto;border-radius:12px;display:block}
 .cam{position:relative;width:min(74vw,48vh,420px);aspect-ratio:1;margin:0 auto;border-radius:18px;overflow:hidden;background:#1a1210}.cam video{width:100%;height:100%;object-fit:cover}.cam i{position:absolute;inset:8%;border:4px solid #ffd24a;border-radius:16px}
 #camf{position:absolute;width:1px;height:1px;opacity:0}#card label.btn{position:relative;cursor:pointer}
 /* 基地を作るボタン */

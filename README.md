@@ -58,4 +58,4 @@ GitHub Pages で、`main` の内容をそのまま公開できます([Settings �
 | `js/update.js` | 新しい版への自動の入れかえ |
 
 `kit.js` `fx.js` `ruby.js` `director.js` `wardrobe.js` `dress.js` `icons.js` `css/base.css` は、ふかよみ号のものをもとにしています。
-記録は、使っている端末のブラウザの中(localStorage)だけに保存します。3Dの表示には [three.js](https://threejs.org/)(MIT)を使い、`vendor/` に入れてあります。QRコードは [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)(MIT)と [jsQR](https://github.com/cozmo/jsQR)(Apache-2.0)です。
+記録は、使っている端末のブラウザの中(localStorage)だけに保存します。3Dの表示には [three.js](https://threejs.org/)(MIT)を使い、`vendor/` に入れてあります。QRコードは [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)(MIT)、[zxing-wasm](https://github.com/Sec-ant/zxing-wasm)(MIT)、[jsQR](https://github.com/cozmo/jsQR)(Apache-2.0)です。

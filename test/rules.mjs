@@ -5,6 +5,8 @@ import {FINDS,F,isJewel,GEAR,CASE,HALL,DECOS,CRAFT,PEAK,isLegend,baseOf,FLOORS,W
 import * as RU from '../js/rules.js';
 import {makeGrid,openAt,route,idx,COLS,ROWS,MID} from '../js/grid.js';
 import {layout,canPlace,cleanPos,AREA} from '../js/place.js';
+import * as TR from '../js/trade.js';
+import {START} from '../js/state.js';
 import {plainKanji} from '../js/ruby.js';
 import {make} from '../tools/version.mjs';
 let n=0;const t=(name,f)=>{f();n++;console.log('ok',name)};
@@ -32,5 +34,14 @@ t('買った物を動かせる: 記録がなければ前と同じ場所、動か
 t('かざると人気が上がる',()=>{const S=S0(),a=RU.appeal(S);S.cases[0].items.push('pot');assert.ok(RU.appeal(S)>a);assert.equal(RU.canPut(S.cases[0],'skull'),false)});
 t('買い物: コインとランクが足りないと買えない',()=>{const S=S0();assert.equal(RU.buy(S,'hall',''),false);S.coins=99999;assert.equal(RU.buy(S,'hall',''),false);S.xp=1e6;for(let i=0;i<9;i++)RU.buy(S,'hall','');assert.equal(S.hall,4);for(let i=0;i<20;i++)RU.buy(S,'case','');assert.equal(S.cases.length,HALL[4][0]);S.coins=99999;for(let i=0;i<9;i++)RU.buy(S,'gear','pick');assert.equal(S.gear.pick,3);assert.equal(RU.buy(S,'deco','plant',DECOS),true);assert.deepEqual(S.own.deco,['plant'])});
 t('ランクが上がると深く行ける',()=>{assert.equal(RU.rankDepth(1),45);assert.equal(RU.rankDepth(18),300);assert.equal(RU.rankDepth(37),965);assert.equal(RU.rankDepth(38),1000);for(let r=1;r<RU.RANK_MAX;r++){assert.ok(RU.rankDepth(r+1)>=RU.rankDepth(r));for(const m of RU.starts(r))assert.ok(m<RU.rankDepth(r))}assert.deepEqual(RU.starts(1),[0]);assert.equal(RU.starts(38).at(-1),900);assert.ok(RU.rankOf(1e9).rank===RU.RANK_MAX)});
+t('友だちの博物館: QRコードで、ならべた物・かざり・場所・すがたがそのまま伝わる',()=>{const S=START();S.hall=4;S.floor='night';S.set.name='いもうと';S.cases=[...Array(9)].map((_,i)=>({size:4,items:FINDS.slice(i*16,i*16+16).map(f=>f[0])}));S.own={deco:DECOS.map(d=>d[0])};S.pos={c0:[-5.25,3.1,0],d_plant:[4,7.5,1.571]};S.look.body='cat';S.look.fur=2;
+ const s=TR.museumCode(S),q=TR.parse(s);assert.equal(q.t,'m');assert.deepEqual(q.m.cases,S.cases);assert.deepEqual(q.m.own,S.own);assert.deepEqual(q.m.pos,{c0:[-5.25,3.1,0],d_plant:[4,7.5,1.57]});assert.deepEqual(q.m.look,S.look);assert.equal(q.m.floor,'night');assert.equal(q.m.name,'いもうと');assert.ok(new TextEncoder().encode(s).length<1000);
+ for(const x of['','https://example.com','[1,2]',JSON.stringify(['DKT1',TR.VER,'m','abcdefgh',1]),JSON.stringify(['DKT1',TR.VER,'a','x','y','00'])])assert.equal(TR.parse(x).err,'other',x);assert.equal(TR.parse(s.replace(TR.VER,'old')).err,'ver')});
+const pair=()=>{const A=START(),B=START();A.coins=500;B.coins=100;B.cases[0].items=['ruby'];return[A,B]},P=RU.sellPrice('ruby');
+t('売り買い: 「いいよ」で宝物とコインが1回だけ動く。何回読んでもふえない',()=>{const[A,B]=pair(),a=TR.ask(A,B.trade.me,'いもうと','ruby');assert.equal(A.coins,500-P);assert.equal(TR.ask(A,B.trade.me,'いもうと','ruby'),null);const q=TR.parse(TR.askCode(A,a));assert.equal(TR.check(A,q),'other');assert.equal(TR.check(B,q),'ask');assert.equal(TR.sellTo(B,q),P);assert.equal(TR.check(B,q),'again');B.back.push('ruby');assert.equal(TR.sellTo(B,q),0);assert.equal(B.coins,100+P);assert.deepEqual(B.cases[0].items,[]);
+ const r=TR.parse(TR.replyCode(q.id,true));assert.equal(TR.receive(B,r).st,'other');assert.equal(TR.receive(A,r).st,'got');assert.equal(TR.receive(A,r).st,'done');assert.deepEqual(A.back,['ruby']);assert.equal(A.coins,500-P);assert.deepEqual(A.zukan,[])});
+t('売り買い: 「だめ」や、やめたときは、コインがもどる',()=>{const[A,B]=pair();let a=TR.ask(A,B.trade.me,'い','ruby');const no=TR.parse(TR.replyCode(a.id,false));assert.equal(TR.receive(A,no).st,'no');TR.receive(A,no);assert.equal(A.coins,500);assert.deepEqual(B.cases[0].items,['ruby']);a=TR.ask(A,B.trade.me,'い','ruby');TR.stop(A);TR.stop(A);assert.equal(A.coins,500);
+ const ok=TR.parse(TR.replyCode(a.id,true));A.coins=0;assert.equal(TR.receive(A,ok).st,'poor');A.coins=500;assert.equal(TR.receive(A,ok).st,'got');assert.equal(A.coins,500-P);A.coins=0;assert.equal(TR.ask(A,B.trade.me,'い','ruby'),null)});
+t('売り買い: 前からの記録にも、こわれた記録にも使える',()=>{const c=TR.cleanTrade(undefined);assert.match(c.me,/^[0-9a-z]{8}$/);assert.deepEqual(TR.cleanTrade(c),c);assert.deepEqual(TR.cleanTrade({me:c.me,asks:[null,{id:'x'}],sold:3}),c);const S=START();TR.ask(S,'abcdefgh','い','pot');assert.deepEqual(TR.cleanTrade(JSON.parse(JSON.stringify(S.trade))),S.trade)});
 t('version.json が最新（ちがうときは npm run version）',()=>assert.deepEqual(JSON.parse(readFileSync(new URL('../version.json',import.meta.url),'utf8')),make()));
 console.log(n+'件すべて成功');

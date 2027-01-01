@@ -25,6 +25,8 @@
 
 「動かす」で、ケースとかざりを指で好きな場所に置けます。場所は記録の `pos` に残り、置き場所のきまりは `js/place.js` にあります。
 
+「友だち」で、2台の端末どうしで宝物を売り買いできます。サーバーは使わず、QRコードを3回見せ合います(博物館のようす → 買いたい → いいよ)。持ち主が「いいよ」をおすまで宝物は動かず、同じコードを何回読んでも動くのは1回だけです。ねだんはお店で売るときと同じです。きまりとコードの中身は `js/trade.js`、カメラは `js/scan.js` にあります。
+
 出発するときに、道をえらびます。**安全な道**はランクの深さまで。**危険な道**はとちゅうの深さから始まって45m深くまで行け、宝石や大きな・きらきらの物が多いかわりに、岩が落ちてきて(当たると、あかりが8秒へる)、あかりが切れるまでに帰らないと最後にとった宝物を1つ落とします。数字は `js/rules.js` の `RISK` です。
 
 ## 動かす
@@ -50,7 +52,8 @@ GitHub Pages で、`main` の内容をそのまま公開できます([Settings �
 | `js/museum.js` | 博物館 |
 | `js/ruby.js` | ふりがな(漢字を足したら、ここにも足す。`npm test` でぬけがわかる) |
 | `js/main.js` | 画面と操作 |
+| `js/trade.js` / `js/scan.js` | 友だちとの売り買い / QRコードの表示と読みとり |
 | `js/update.js` | 新しい版への自動の入れかえ |
 
 `kit.js` `fx.js` `ruby.js` `director.js` `wardrobe.js` `dress.js` `icons.js` `css/base.css` は、ふかよみ号のものをもとにしています。
-記録は、使っている端末のブラウザの中(localStorage)だけに保存します。3Dの表示には [three.js](https://threejs.org/)(MIT)を使い、`vendor/` に入れてあります。
+記録は、使っている端末のブラウザの中(localStorage)だけに保存します。3Dの表示には [three.js](https://threejs.org/)(MIT)を使い、`vendor/` に入れてあります。QRコードは [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)(MIT)と [jsQR](https://github.com/cozmo/jsQR)(Apache-2.0)です。

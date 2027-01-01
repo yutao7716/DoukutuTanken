@@ -16,6 +16,8 @@ export const floorTex=id=>T['f'+id]||=tex(256,256,(x,w,h)=>{const c=pal(FLOORS,i
  else for(let i=0;i<256;i+=16){x.fillStyle='rgba(255,210,120,.13)';x.fillRect(0,i,256,3);x.fillRect(i,0,3,256)}});
 export const wallTex=id=>T['w'+id]||=tex(256,256,(x,w,h)=>{const c=pal(WALLS,id)[4];x.fillStyle=css(c);x.fillRect(0,0,w,h);
  if(id==='brick')for(let i=0;i<8;i++)for(let j=-1;j<4;j++){x.fillStyle=css(mix(c,(i+j*3)%3?0xffffff:0x5a2718,.12));x.fillRect(j*64+(i%2?32:0)+2,i*32+2,60,28)}
+ /* 金: まぶしくないように、落ち着いた色のひし形もよう */
+ else if(id==='gold')for(let i=0;i<5;i++)for(let j=0;j<5;j++)for(const[a,b]of[[0,0],[32,32]]){const d=(r,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(i*64+a,j*64+b-r);x.lineTo(i*64+a+r*.7,j*64+b);x.lineTo(i*64+a,j*64+b+r);x.lineTo(i*64+a-r*.7,j*64+b);x.fill()};d(25,'rgba(92,64,22,.3)');d(20,css(mix(c,0xffe2a0,.22)));d(8,'rgba(92,64,22,.4)')}
  else if(id==='cave')for(let i=0;i<70;i++){x.fillStyle=i%2?'rgba(255,240,220,.08)':'rgba(20,10,10,.12)';x.beginPath();x.ellipse(i*83%256,i*47%256,12+i%22,9+i%13,i,0,7);x.fill()}
  else if(id==='night')for(let i=0;i<70;i++){x.fillStyle=['#fff','#ffe9a0'][i%2];x.beginPath();x.arc(i*97%256,i*61%256,i%6?1:2.6,0,7);x.fill()}
  else for(let i=0;i<256;i+=32){x.fillStyle='rgba(255,255,255,.13)';x.fillRect(i,0,16,256)}});

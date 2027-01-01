@@ -1,8 +1,9 @@
+/* more: 基地を作ったときに行けるようになる分(m)。宝物は end まで置く */
 /* 洞窟の形。画面と切りはなしてあり、テストできる。0:通れる 1:土 2:岩 3:かたい岩 9:ほれないかべ */
 import {DEEP,ROW_M,pickFind,RISK} from './rules.js';
 import {isJewel} from './data.js';
 export const COLS=23,ROWS=DEEP/ROW_M+2,MID=11,idx=(c,r)=>r*COLS+c;
-export function makeGrid(maxDepth,seen,rnd=Math.random,risk=false,luck=1){const pick=m=>risk?pickFind(m,seen,rnd,rnd()<RISK.jewel?isJewel:undefined,RISK.lucky*luck):pickFind(m,seen,rnd,undefined,luck),g=new Uint8Array(COLS*ROWS),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),last=Math.min(ROWS-2,Math.floor(maxDepth/ROW_M)),inn=(c,r)=>c>0&&c<COLS-1&&r>0&&r<ROWS-1;
+export function makeGrid(maxDepth,seen,rnd=Math.random,risk=false,luck=1,more=0){const pick=m=>risk?pickFind(m,seen,rnd,rnd()<RISK.jewel?isJewel:undefined,RISK.lucky*luck):pickFind(m,seen,rnd,undefined,luck),g=new Uint8Array(COLS*ROWS),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),last=Math.min(ROWS-2,Math.floor(maxDepth/ROW_M)),end=Math.min(ROWS-2,last+more/ROW_M),inn=(c,r)=>c>0&&c<COLS-1&&r>0&&r<ROWS-1;
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const m=r*ROW_M,q=rnd();g[idx(c,r)]=!inn(c,r)?9:q<Math.max(.25,.75-m/500)?1:q<Math.max(.66,.93-m/1500)?2:3}
  const open=(c,r)=>{if(inn(c,r))g[idx(c,r)]=0};
  /* 本道: 上から下まで、かならず歩いて行ける */
@@ -12,11 +13,11 @@ export function makeGrid(maxDepth,seen,rnd=Math.random,risk=false,luck=1){const 
  for(let r=3;r<ROWS-2;r+=ri(2,3)){let x=ri(2,COLS-3),y=r;for(let k=0;k<ri(3,7);k++){open(x,y);rnd()<.8?x+=x<MID?(rnd()<.6?-1:1):(rnd()<.6?1:-1):y++;x=Math.max(1,Math.min(COLS-2,x))}}
  /* 宝: 通れる場所（床の上）か、かべの中 */
  const items=[],used=new Set([idx(MID,1)]),put=(o,wantOpen)=>{for(let t=0;t<60;t++){const x=ri(1,COLS-2),k=idx(x,o.r),v=g[k];if(used.has(k)||v===9)continue;if(wantOpen?v!==0||g[idx(x,o.r+1)]===0:v===0||v===3)continue;used.add(k);items.push({...o,c:x,buried:!wantOpen});return true}return false};
- for(let r=2;r<=last;r++)for(let n=0;n<(r%3?1:2);n++){const key=pick(r*ROW_M);if(key&&rnd()<.85)put({t:'find',r,key},rnd()<.6)||put({t:'find',r,key},false)}
+ for(let r=2;r<=end;r++)for(let n=0;n<(r%3?1:2);n++){const key=pick(r*ROW_M);if(key&&rnd()<.85)put({t:'find',r,key},rnd()<.6)||put({t:'find',r,key},false)}
  /* 宝石や金・銀が1つもなければ、どれかを入れかえる */
- const finds=items.filter(x=>x.t==='find');if(finds.length&&!finds.some(x=>isJewel(x.key))){const x=finds[ri(0,finds.length-1)];x.key=pickFind(x.r*ROW_M,seen,rnd,isJewel)||x.key}
- for(let r=2;r<=last;r++){if(rnd()<.55)put({t:'coin',r},rnd()<.7);if(r%7===4)put({t:'oil',r},true);if(r%11===9)put({t:'chest',r},false)}
- return{g,items,last}}
+ const finds=items.filter(x=>x.t==='find'&&x.r<=last);if(finds.length&&!finds.some(x=>isJewel(x.key))){const x=finds[ri(0,finds.length-1)];x.key=pickFind(x.r*ROW_M,seen,rnd,isJewel)||x.key}
+ for(let r=2;r<=end;r++){if(rnd()<.55)put({t:'coin',r},rnd()<.7);if(r%7===4)put({t:'oil',r},true);if(r%11===9)put({t:'chest',r},false)}
+ return{g,items,last,end}}
 /* その深さで、まん中にいちばん近い、通れる場所 */
 export function openAt(g,r){let b=MID,d=99;for(let c=1;c<COLS-1;c++)if(!g[idx(c,r)]&&Math.abs(c-MID)<d){d=Math.abs(c-MID);b=c}return[b,r]}
 /* 行き先までの道。ほれない所は通らない。土や岩は、時間がかかる所としてあつかう */

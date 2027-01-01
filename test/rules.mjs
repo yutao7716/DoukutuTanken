@@ -1,7 +1,7 @@
 /* 画面のいらない試験: node test/rules.mjs */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {FINDS,F,isJewel,GEAR,CASE,HALL,DECOS,CRAFT,PEAK,isLegend,baseOf,FLOORS,WALLS,ZONES} from '../js/data.js';
+import {FINDS,F,isJewel,isPirate,isOld,GEAR,CASE,HALL,DECOS,CRAFT,PEAK,isLegend,baseOf,FLOORS,WALLS,ZONES} from '../js/data.js';
 import * as RU from '../js/rules.js';
 import {makeGrid,openAt,route,idx,COLS,ROWS,MID} from '../js/grid.js';
 import {layout,canPlace,cleanPos,AREA} from '../js/place.js';
@@ -21,6 +21,7 @@ t('1万メートルの洞窟: 一番上から一番下まで、ほらずに行�
 t('基地: コインをはらって作り、ランクが足りなくても500m下まで行ける',()=>{const S=S0();assert.equal(RU.safeDepth(S),45);assert.equal(RU.buildBase(S,300),0);S.coins=99999;assert.equal(RU.buildBase(S,50),0);assert.equal(RU.buildBase(S,1035),RU.basePrice(1035));assert.equal(S.coins,99999-RU.basePrice(1035));assert.equal(RU.buildBase(S,1100),0,'近すぎる');assert.equal(RU.buildBase(S,300)>0,true);assert.deepEqual(S.base,[300,1035]);assert.equal(RU.safeDepth(S),1535);S.base.push(9800);assert.equal(RU.safeDepth(S),RU.DEEP);S.base=[];S.xp=1e9;assert.equal(RU.safeDepth(S),RU.DEEP);assert.ok(RU.basePrice(9000)>RU.basePrice(1000));
  assert.deepEqual(RU.cleanBase(undefined),[]);assert.deepEqual(RU.cleanBase([500,'x',3,99999,500,105]),[105,500]);const{last,end,items}=makeGrid(300,[],seeded(3),false,1,RU.BASE.reach);assert.equal(end-last,100);assert.ok(items.some(x=>x.r>last))});
 t('はじめての洞窟にも、宝石か金・銀がある',()=>{for(let i=1;i<=300;i++){const{items}=makeGrid(RU.rankDepth(1),[],seeded(i*53)),L=items.filter(x=>x.t==='find'&&isJewel(x.key));assert.ok(L.length,'洞窟'+i);for(const x of items)if(x.key)assert.ok(x.r*RU.ROW_M>=F[x.key][2],x.key)}});
+t('海賊の物が、どの洞窟にもかならずある。古い記録の宝物もそのまま',()=>{for(const d of[45,90,300,1000,RU.DEEP])for(let i=1;i<=(d>1000?5:150);i++)for(const risk of[false,true]){const{items,last}=makeGrid(d,[],seeded(i*67),risk,1,0,risk?Math.max(0,d-55):0),L=items.filter(x=>x.t==='find'&&x.r<=last&&(!risk||x.r>(d-55)/RU.ROW_M));assert.ok(L.some(x=>isPirate(x.key)),d+'m '+i);assert.ok(L.some(x=>isJewel(x.key)));for(const x of L)assert.ok(x.r*RU.ROW_M>=F[x.key][2]&&x.r*RU.ROW_M<=F[x.key][3],x.key)}assert.ok(isOld('piratemap@b')&&isOld('pot')&&!isOld('ruby'));assert.equal(new Set(FINDS.filter(f=>isOld(f[0])).map(f=>baseOf(f[0]))).size,19)});
 t('危険な道: 深くて、高い物が多く、とちゅうから始まる',()=>{const worth=(risk,d)=>{let n=0,s=0;for(let i=1;i<=150;i++)for(const x of makeGrid(d,[],seeded(i*91),risk).items)if(x.key){n++;s+=RU.sellPrice(x.key)}return s/n};for(const r of[1,8,18,30,38]){assert.ok(RU.riskDepth(r)<=RU.DEEP&&RU.riskDepth(r)>=RU.rankDepth(r));assert.ok(worth(true,RU.riskDepth(r))>worth(false,RU.rankDepth(r))*1.3,'ランク'+r);const row=RU.riskStart(r)/RU.ROW_M+1,{g,last}=makeGrid(RU.riskDepth(r),[],seeded(r),true),c=openAt(g,row);assert.equal(g[idx(...c)],0);assert.ok(row<last)}});
 t('あかりが切れると、最後の1つだけ落とす',()=>{const S=S0(),g={items:['pot','bat']};S.back=['bat','pot','bat'];assert.equal(RU.dropLast(S,g),'bat');assert.deepEqual(S.back,['bat','pot']);assert.deepEqual(g.items,['pot']);assert.equal(RU.dropLast(S,{items:[]}),'');assert.equal(S.back.length,2)});
 t('危険な道に入ってすぐ帰っても、経験値は入らない',()=>{const S=S0();RU.finishTrip(S,{coins:0,items:[],fresh:0,ok:0,solved:0,deep:35,start:35});assert.equal(S.xp,0)});

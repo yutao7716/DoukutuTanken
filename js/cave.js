@@ -2,7 +2,7 @@
 import {THREE,V3,mat,metal,glow,add,ball,box,cyl,cone,tor,taper,bake,live,tex} from './kit.js';
 import {COLS,ROWS,MID,idx} from './grid.js';
 import {ROW_M} from './rules.js';
-import {ZONES,zoneAt,isJewel,isLegend} from './data.js';
+import {ZONES,zoneAt,isJewel,isLegend,isPirate} from './data.js';
 import {makeFind,rockGeo} from './finds.js';
 export const CELL=2,X=c=>(c-MID)*CELL,Y=r=>-r*CELL;
 const Q=5,CH=8,PI=Math.PI,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -47,7 +47,7 @@ export function makeCave(scene,{g,items,end},bases=[]){const END=Math.min(ROWS,e
  const chest=()=>T('chest',g=>{const w=mat(0x8a5a30,{roughness:.8}),b=metal(0xf0bd43);box(1,.5,.65,w,0,.25,0,g,.04);const l=cyl(.33,.33,1,w,0,.5,0,g,20);l.rotation.z=PI/2;for(const x of[-.42,0,.42]){box(.08,.52,.69,b,x,.25,0,g,.01);tor(.335,.03,b,x,.5,0,g,PI,18).rotation.y=PI/2}box(.18,.2,.06,b,0,.48,.34,g,.02);return g}),oil=()=>T('oil',g=>{cyl(.24,.27,.5,mat(0xffb52e,{emissive:0x8a4a00,roughness:.1}),0,.27,0,g,18);cyl(.12,.2,.14,mat(0xffd27a),0,.59,0,g,14);cyl(.11,.11,.12,mat(0x7a4a28),0,.71,0,g,12);box(.3,.22,.02,mat(0xfff6e0),0,.28,.26,g,.01);return g}),nug=()=>T('coin',g=>{for(const[x,y,z]of[[-.16,.2,0],[.17,.18,.05],[0,.46,-.02]]){const c=cyl(.2,.2,.07,metal(0xffcf3f,.25),x,y,z,g,22);c.rotation.x=PI/2-.2}return g}),spk=new THREE.OctahedronGeometry(.13);
  const things=items.map((it,i)=>{const p=new THREE.Group();p.position.set(X(it.c),Y(it.r),.25);p.visible=false;return{...it,o:p,shine:null,i,got:false}});
  const model=it=>{root.add(it.o);const o=it.t==='find'?makeFind(it.key):it.t==='chest'?chest():it.t==='oil'?oil():nug(),b=new THREE.Box3().setFromObject(o),s=b.getSize(V3()),q=Math.min(1.25/Math.max(s.x,s.y),1.15);o.scale.multiplyScalar(q);o.position.y=-.92-b.min.y*q;it.o.add(o);o.traverse(q=>{q.castShadow=false});
-  const shine=it.shine=new THREE.Group();for(let k=0;k<3;k++){const m=new THREE.Mesh(spk,glow(it.t==='find'?isLegend(it.key)?0xff6af0:isJewel(it.key)?0x5fe8ff:0xfff1a0:it.t==='coin'?0xffc93c:0xffffff));m.position.set([-.35,.3,.02][k],[.1,.3,-.35][k],1.55);m.scale.set(.7,1.3,.4);shine.add(m)}shine.position.copy(it.o.position);shine.visible=false;root.add(shine)};
+  const shine=it.shine=new THREE.Group();for(let k=0;k<3;k++){const m=new THREE.Mesh(spk,glow(it.t==='find'?isLegend(it.key)?0xff6af0:isJewel(it.key)?0x5fe8ff:isPirate(it.key)?0xff9a5a:0xfff1a0:it.t==='coin'?0xffc93c:0xffffff));m.position.set([-.35,.3,.02][k],[.1,.3,-.35][k],1.55);m.scale.set(.7,1.3,.4);shine.add(m)}shine.position.copy(it.o.position);shine.visible=false;root.add(shine)};
  /* ほったときの、かけら */
  const bits=[],bg=rockGeo(.13,2,0);const burst=(x,y,c,n=8)=>{for(let i=0;i<n;i++){let b=bits.find(q=>q.t<=0);if(!b){if(bits.length>50)return;b={m:new THREE.Mesh(bg,mat(c)),v:V3(),t:0};root.add(b.m);bits.push(b)}b.m.material=mat(c,{roughness:1});b.m.visible=true;b.t=.7;b.m.position.set(x+(Math.random()-.5)*1.2,y+(Math.random()-.5)*1.2,1);b.v.set((Math.random()-.5)*5,Math.random()*4,Math.random()*3)}};
  const dig=(c,r)=>{g[idx(c,r)]=0;for(const ch of chunks){const j=(r-ch.r0+.5)*Q;if(!ch.done||j<-2*Q||j>(CH+2)*Q)continue;fill(ch,(c-.4)*Q|0,Math.ceil((c+2.4)*Q),Math.floor(j-1.6*Q),Math.ceil(j+1.6*Q))}for(const q of[r-1,r+1])for(const d of rows.get(q)||[])if(d.sup===idx(c,r))d.gone=true,d.o&&(d.o.visible=false);burst(X(c),Y(r),ZONES[zoneAt(r*ROW_M)][3],14)};

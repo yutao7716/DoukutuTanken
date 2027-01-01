@@ -41,7 +41,7 @@
 GitHub Pages で、`main` の内容をそのまま公開できます([Settings → Pages](https://github.com/yutao7716/DoukutuTanken/settings/pages) で Branch を `main` / `/ (root)` にする)。
 アドレスは https://yutao7716.github.io/DoukutuTanken/ です。だれでも開けるページなので、本名などをコードに書かないでください。設定画面で入れた名前は、その端末の中だけに残ります。
 
-ファイルを直したら、`npm run version` で `version.json` を作り直してください(忘れると `npm test` が失敗します)。遊んでいる端末は、開いたときと10分ごとに `version.json` を見て、かわっていたら博物館にいるときに自動で読みこみ直します。遊んだ記録はそのまま残ります。
+ファイルを直したら、`npm run version` で `version.json` を作り直してください(忘れると `npm test` が失敗します)。遊んでいる端末は、開いたときと1分ごとに `version.json` を見て、かわっていたら博物館にいるときに自動で読みこみ直します。遊んだ記録はそのまま残ります。
 
 ## 直す所
 

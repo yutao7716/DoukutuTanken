@@ -1,5 +1,6 @@
 /* 遊びのルール。画面と切りはなしてあるので、数字はここだけ直せばよい */
 import {FINDS,F,kindOf,baseOf,CASE,HALL,DECOS,GEAR,CRAFT,PEAK,isLegend} from './data.js';
+import {yardAppeal} from './yard.js';
 export const RANK_MAX=60;
 export const NEW_COIN=20,FIND_COIN=10,NEW_XP=50,OK_XP=20;
 export const DEEP=10000,ROW_M=5;     /* いちばん深い所(m)、1だんの深さ(m) */
@@ -43,7 +44,7 @@ export function craft(S,id){if(made(S,id))return false;const m=mats(S,id);if(!m)
 /* 道具と、作った物を合わせた力 */
 export const lampTime=S=>GEAR.lamp[1][S.gear.lamp][3]+(made(S,'oil')?15:0),bagSize=S=>GEAR.bag[1][S.gear.bag][3]+(made(S,'sack')?2:0),rockHit=S=>made(S,'helmet')?3:RISK.hit;
 /* 博物館の人気。てんじしている物・しゅるい・めずらしさ・かざり・広さで、お客さんがふえる */
-export function appeal(S){const f=S.cases.flatMap(c=>c.items);return 5+f.length*3+new Set(f).size*2+f.reduce((n,k)=>n+(rare(k)-1)*3,0)+(S.own.deco||[]).reduce((n,id)=>n+Math.max(2,Math.round((DECOS.find(x=>x[0]===id)?.[2]||0)/100)),0)+(S.hall-1)*10}
+export function appeal(S){const f=S.cases.flatMap(c=>c.items);return 5+f.length*3+new Set(f).size*2+f.reduce((n,k)=>n+(rare(k)-1)*3,0)+(S.own.deco||[]).reduce((n,id)=>n+Math.max(2,Math.round((DECOS.find(x=>x[0]===id)?.[2]||0)/100)),0)+(S.hall-1)*10+yardAppeal(S)}
 /* 探検1回ごとの入館料。何回でも探検できるので、問題に1つも答えずに帰ったときは入らない */
 export const fee=S=>20+Math.min(400,appeal(S));
 /* 持ち帰った物を足して、もらえた物を返す */

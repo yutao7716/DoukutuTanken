@@ -40,3 +40,5 @@ html,body{background:#1a1210}
 #camf{position:absolute;width:1px;height:1px;opacity:0}#card label.btn{position:relative;cursor:pointer}
 /* 基地を作るボタン */
 #mkbase{position:absolute;right:calc(12px + var(--sar,0px));top:calc(72px + var(--sat))}#mkbase[hidden]{display:none}@media (max-width:900px){#mkbase{top:calc(116px + var(--sat))}}
+/* 外へ出る・建てる */
+.btn.ib{display:inline-flex;align-items:center;gap:8px}.btn.ib svg{width:30px;height:30px}

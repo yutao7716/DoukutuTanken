@@ -1,5 +1,5 @@
 /* 遊びのルール。画面と切りはなしてあるので、数字はここだけ直せばよい */
-import {FINDS,F,kindOf,baseOf,isOld,CASE,HALL,DECOS,GEAR,CRAFT,PEAK,isLegend} from './data.js';
+import {FINDS,F,kindOf,baseOf,isOld,isPirate,isSamurai,CASE,HALL,DECOS,GEAR,CRAFT,PEAK,isLegend} from './data.js';
 import {yardAppeal} from './yard.js';
 export const RANK_MAX=60;
 export const NEW_COIN=20,FIND_COIN=10,NEW_XP=50,OK_XP=20;
@@ -17,10 +17,11 @@ export const basePrice=m=>2000+Math.round(m/100)*100;
 export const baseOk=(S,m)=>m>=BASE.min&&m<DEEP&&S.base.every(b=>Math.abs(b-m)>=BASE.gap);
 export function buildBase(S,m){const p=basePrice(m);if(!baseOk(S,m)||S.coins<p)return 0;S.coins-=p;S.base.push(m);S.base.sort((a,b)=>a-b);return p}
 export const cleanBase=L=>[...new Set((Array.isArray(L)?L:[]).filter(m=>Number.isInteger(m/ROW_M)&&m>=BASE.min&&m<DEEP))].sort((a,b)=>a-b);
-/* 宝の粉: お店で買って、基地の近く（横 w マス、上下 h だんまで）だけで使える。海賊の剣とかぶとはかならず、あとは海賊の物・昔の物が1しゅるいずつ、合わせて n こ、ぜんぶ「きらきら」で出る。まだ図鑑にない物が先。S.powder に持っている数が残る */
+/* 宝の粉: お店で買って、基地の近く（横 w マス、上下 h だんまで）だけで使える。海賊の剣とかぶと、ほかの海賊の物1つ、ほかのさむらいのかぶる物1つ、あとは海賊の物・昔の物から2つ、合わせて n しゅるい、ぜんぶ「きらきら」で出る。まだ図鑑にない物が先。S.powder に持っている数が残る */
 export const POWDER={name:'宝の粉',price:800,n:6,w:5,h:3,max:99};
 export const powderOk=(camps,c,r)=>camps.find(q=>Math.abs(q.c-c)<=POWDER.w&&Math.abs(q.r-r)<=POWDER.h);
-export function powderFinds(seen,rnd=Math.random){const must=['cutlass','kabuto'],L=FINDS.filter(f=>kindOf(f[0])==='g'&&isOld(f[0])&&!must.includes(baseOf(f[0]))).map(f=>[f[0],rnd()+(seen.includes(f[0])?1:0)]).sort((a,b)=>a[1]-b[1]);return[...must.map(k=>k+'@g'),...L.map(x=>x[0])].slice(0,POWDER.n)}
+export function powderFinds(seen,rnd=Math.random){const out=['cutlass@g','kabuto@g'],L=FINDS.map(f=>f[0]).filter(k=>kindOf(k)==='g'&&isOld(k)&&!out.includes(k)).map(k=>[k,rnd()+(seen.includes(k)?1:0)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+ for(const ok of[isPirate,isSamurai,()=>true,()=>true])out.push(...L.splice(L.findIndex(ok),1));return out}
 export const cleanPowder=n=>Number.isFinite(n)?Math.max(0,Math.min(POWDER.max,Math.floor(n))):0;
 /* 安全な道で行ける、いちばん深い所 */
 export const safeDepth=S=>Math.min(DEEP,Math.max(rankDepth(rankOf(S.xp).rank),...S.base.map(m=>m+BASE.reach)));

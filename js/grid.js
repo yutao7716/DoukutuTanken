@@ -28,3 +28,8 @@ export function route(g,from,to,power,last){const[c0,r0]=from,[c1,r1]=to,cost=v=
  for(let d=0;d<B.length&&d<400;d++)for(const k of B[d]||[]){if(D[k]<d)continue;const c=k%COLS,r=k/COLS|0,h=Math.abs(c1-c)+Math.abs(r1-r);if(h<bd){bd=h;best=k}if(h===0){d=1e9;break}
   for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=c+a,y=r+b;if(x<0||y<1||x>=COLS||y>=ROWS||y>last)continue;const q=idx(x,y),n=d+cost(g[q]);if(n<D[q]){D[q]=n;P[q]=k;(B[n]||=[]).push(q)}}}
  const L=[];for(let k=best;k!==s&&k>=0;k=P[k])L.push([k%COLS,k/COLS|0]);return L.reverse()}
+/* (c,r) のまわりで、物を n こ置ける場所。歩くか、ほるかして行ける所だけ。床のある通れる所が先で、たりなければ土の中。それでもたりなければ、少し遠くまで見る */
+export function spotsNear(g,c,r,n,last,power,busy,rnd=Math.random){let L=[];for(const[w,h]of[[5,3],[7,5],[9,8]]){const seen=new Set([idx(c,r)]),q=[[c,r]],A=[],B=[];
+  for(const[x,y]of q){const k=idx(x,y);if(k!==idx(c,r)&&!busy.has(k)){if(g[k])B.push([x,y]);else if(g[idx(x,y+1)])A.push([x,y])}
+   for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,i=idx(X,Y);if(X<1||X>COLS-2||Y<1||Y>Math.min(last,ROWS-2)||Math.abs(X-c)>w||Math.abs(Y-r)>h||seen.has(i)||g[i]>power)continue;seen.add(i);q.push([X,Y])}}
+  L=[...A.map(p=>[rnd(),p]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]),...B].slice(0,n);if(L.length===n)break}return L}

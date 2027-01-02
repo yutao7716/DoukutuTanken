@@ -1,5 +1,5 @@
 /* 遊びのルール。画面と切りはなしてあるので、数字はここだけ直せばよい */
-import {FINDS,F,kindOf,baseOf,CASE,HALL,DECOS,GEAR,CRAFT,PEAK,isLegend} from './data.js';
+import {FINDS,F,kindOf,baseOf,isOld,isPirate,isSamurai,CASE,HALL,DECOS,GEAR,CRAFT,PEAK,isLegend} from './data.js';
 import {yardAppeal} from './yard.js';
 export const RANK_MAX=60;
 export const NEW_COIN=20,FIND_COIN=10,NEW_XP=50,OK_XP=20;
@@ -17,6 +17,12 @@ export const basePrice=m=>2000+Math.round(m/100)*100;
 export const baseOk=(S,m)=>m>=BASE.min&&m<DEEP&&S.base.every(b=>Math.abs(b-m)>=BASE.gap);
 export function buildBase(S,m){const p=basePrice(m);if(!baseOk(S,m)||S.coins<p)return 0;S.coins-=p;S.base.push(m);S.base.sort((a,b)=>a-b);return p}
 export const cleanBase=L=>[...new Set((Array.isArray(L)?L:[]).filter(m=>Number.isInteger(m/ROW_M)&&m>=BASE.min&&m<DEEP))].sort((a,b)=>a-b);
+/* 宝の粉: お店で買って、基地の近く（横 w マス、上下 h だんまで）だけで使える。海賊の剣とかぶと、ほかの海賊の物1つ、ほかのさむらいのかぶる物1つ、あとは海賊の物・昔の物から2つ、合わせて n しゅるい、ぜんぶ「きらきら」で出る。まだ図鑑にない物が先。S.powder に持っている数が残る */
+export const POWDER={name:'宝の粉',price:800,n:6,w:5,h:3,max:99};
+export const powderOk=(camps,c,r)=>camps.find(q=>Math.abs(q.c-c)<=POWDER.w&&Math.abs(q.r-r)<=POWDER.h);
+export function powderFinds(seen,rnd=Math.random){const out=['cutlass@g','kabuto@g'],L=FINDS.map(f=>f[0]).filter(k=>kindOf(k)==='g'&&isOld(k)&&!out.includes(k)).map(k=>[k,rnd()+(seen.includes(k)?1:0)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+ for(const ok of[isPirate,isSamurai,()=>true,()=>true])out.push(...L.splice(L.findIndex(ok),1));return out}
+export const cleanPowder=n=>Number.isFinite(n)?Math.max(0,Math.min(POWDER.max,Math.floor(n))):0;
 /* 安全な道で行ける、いちばん深い所 */
 export const safeDepth=S=>Math.min(DEEP,Math.max(rankDepth(rankOf(S.xp).rank),...S.base.map(m=>m+BASE.reach)));
 /* 危険な道: ランクより深くまで行けて、とちゅうの深さから始まる。宝石や、大きな・きらきらの物が多い。
@@ -55,6 +61,6 @@ export function solved(S,g,k,first,cap){const fresh=!S.zukan.includes(k),keep=g.
  if(fresh){S.zukan.push(k);g.fresh++;g.coins+=NEW_COIN}g.coins+=FIND_COIN;if(keep){g.items.push(k);S.back.push(k);S.count[k]=(S.count[k]||0)+1}return{fresh,keep}}
 export const canPut=(c,k)=>c.items.length<CASE[c.size][4]&&F[k][5]<=c.size;
 /* 買えるか: '' なら買える */
-export function price(S,k,id,L){return k==='hall'?HALL[S.hall+1]&&[HALL[S.hall+1][1],HALL[S.hall+1][2],`広さ${S.hall+1}`]:k==='case'?S.cases.length<HALL[S.hall][0]&&[CASE[1][5],1,CASE[1][0]]:k==='grow'?S.cases[id].size<4&&[CASE[S.cases[id].size+1][5],1,CASE[S.cases[id].size+1][0]]:k==='gear'?GEAR[id][1][S.gear[id]+1]&&(g=>[g[1],g[2],g[0]])(GEAR[id][1][S.gear[id]+1]):(x=>x&&[x[2],x[3]||1,x[1]])(L.find(x=>x[0]===id))}
+export function price(S,k,id,L){return k==='powder'?S.powder<POWDER.max&&[POWDER.price,1,POWDER.name]:k==='hall'?HALL[S.hall+1]&&[HALL[S.hall+1][1],HALL[S.hall+1][2],`広さ${S.hall+1}`]:k==='case'?S.cases.length<HALL[S.hall][0]&&[CASE[1][5],1,CASE[1][0]]:k==='grow'?S.cases[id].size<4&&[CASE[S.cases[id].size+1][5],1,CASE[S.cases[id].size+1][0]]:k==='gear'?GEAR[id][1][S.gear[id]+1]&&(g=>[g[1],g[2],g[0]])(GEAR[id][1][S.gear[id]+1]):(x=>x&&[x[2],x[3]||1,x[1]])(L.find(x=>x[0]===id))}
 export function buy(S,k,id,L){const p=price(S,k,id,L);if(!p||p[0]>S.coins||p[1]>rankOf(S.xp).rank)return false;S.coins-=p[0];
- if(k==='hall')S.hall++;else if(k==='case')S.cases.push({size:1,items:[]});else if(k==='grow')S.cases[id].size++;else if(k==='gear')S.gear[id]++;else(S.own[k]||=[]).push(id);return true}
+ if(k==='hall')S.hall++;else if(k==='case')S.cases.push({size:1,items:[]});else if(k==='grow')S.cases[id].size++;else if(k==='gear')S.gear[id]++;else if(k==='powder')S.powder++;else(S.own[k]||=[]).push(id);return true}

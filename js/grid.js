@@ -21,10 +21,16 @@ export function makeGrid(maxDepth,seen,rnd=Math.random,risk=false,luck=1,more=0,
  const some=finds.filter(x=>!isLegend(x.key)),other=some.filter(x=>!isJewel(x.key)),swap=other.length?other:some.slice(1);if(swap.length&&!finds.some(x=>isPirate(x.key))){const x=swap[ri(0,swap.length-1)];x.key=pickFind(x.r*ROW_M,seen,rnd,isPirate,0)||x.key}
  for(let r=2;r<=end;r++){if(rnd()<.55)put({t:'coin',r},rnd()<.7);if(r%7===4)put({t:'oil',r},true);if(r%11===9)put({t:'chest',r},false)}
  return{g,items,last,end}}
-/* その深さで、まん中にいちばん近い、通れる場所 */
-export function openAt(g,r){let b=MID,d=99;for(let c=1;c<COLS-1;c++)if(!g[idx(c,r)]&&Math.abs(c-MID)<d){d=Math.abs(c-MID);b=c}return[b,r]}
+/* その深さで、まん中にいちばん近い、通れる場所。かたい岩にかこまれて出られない所をさけるため、入口から歩いて行ける所だけを見る */
+export function openAt(g,r){const s=new Uint8Array(g.length),q=[idx(MID,1)];s[q[0]]=1;for(const k of q)for(const e of[1,-1,COLS,-COLS])if(!g[k+e]&&!s[k+e]){s[k+e]=1;q.push(k+e)}
+ let b=MID,d=99;for(let c=1;c<COLS-1;c++)if(s[idx(c,r)]&&Math.abs(c-MID)<d){d=Math.abs(c-MID);b=c}return[b,r]}
 /* 行き先までの道。ほれない所は通らない。土や岩は、時間がかかる所としてあつかう */
 export function route(g,from,to,power,last){const[c0,r0]=from,[c1,r1]=to,cost=v=>v===0?1:v>power?1e9:2+v*2,D=new Float32Array(COLS*ROWS).fill(1e9),P=new Int32Array(COLS*ROWS).fill(-1),B=[[]];const s=idx(c0,r0);D[s]=0;B[0].push(s);let best=s,bd=Math.abs(c1-c0)+Math.abs(r1-r0);
  for(let d=0;d<B.length&&d<400;d++)for(const k of B[d]||[]){if(D[k]<d)continue;const c=k%COLS,r=k/COLS|0,h=Math.abs(c1-c)+Math.abs(r1-r);if(h<bd){bd=h;best=k}if(h===0){d=1e9;break}
   for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=c+a,y=r+b;if(x<0||y<1||x>=COLS||y>=ROWS||y>last)continue;const q=idx(x,y),n=d+cost(g[q]);if(n<D[q]){D[q]=n;P[q]=k;(B[n]||=[]).push(q)}}}
  const L=[];for(let k=best;k!==s&&k>=0;k=P[k])L.push([k%COLS,k/COLS|0]);return L.reverse()}
+/* (c,r) のまわりで、物を n こ置ける場所。歩くか、ほるかして行ける所だけ。床のある通れる所が先で、たりなければ土の中。それでもたりなければ、少し遠くまで見る */
+export function spotsNear(g,c,r,n,last,power,busy,rnd=Math.random){let L=[];for(const[w,h]of[[5,3],[7,5],[9,8]]){const seen=new Set([idx(c,r)]),q=[[c,r]],A=[],B=[];
+  for(const[x,y]of q){const k=idx(x,y);if(k!==idx(c,r)&&!busy.has(k)){if(g[k])B.push([x,y]);else if(g[idx(x,y+1)])A.push([x,y])}
+   for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,i=idx(X,Y);if(X<1||X>COLS-2||Y<1||Y>Math.min(last,ROWS-2)||Math.abs(X-c)>w||Math.abs(Y-r)>h||seen.has(i)||g[i]>power)continue;seen.add(i);q.push([X,Y])}}
+  L=[...A.map(p=>[rnd(),p]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]),...B].slice(0,n);if(L.length===n)break}return L}

@@ -85,6 +85,12 @@ export const FINDS=[
 ['claytablet','くさび形文字のねん土板',150,2500,1,1,4,'今から五千年ほど前、メソポタミアという所で、文字が使われるようになりました。やわらかいねん土に、草のくきをおしつけて書きます。食べ物や、ひつじの数などを記録しました。','文字は、何に書いた？',['やわらかいねん土','ガラスのまど','木の葉']],
 ['greekvase','古代ギリシャのつぼ',200,3000,1.1,1,4,'油や飲み物などを入れた、焼き物のつぼです。人や生き物の絵がかかれたものもあり、昔の人のくらしを知る手がかりになります。黒と、赤茶色のものが有名です。','つぼの絵は、何の手がかりになる？',['昔の人のくらし','明日の天気','海の深さ']],
 ['pharaohmask','黄金のマスク',300,10000,1.3,2,2,'大昔のエジプトで、王様のミイラの顔にかぶせたマスクです。ツタンカーメンのマスクが有名で、重さは十キロほどあります。金のほかに、青いラピスラズリなども使われています。','黄金のマスクは、だれの顔にかぶせた？',['王様のミイラ','海賊のオウム','学校の先生']],
+['jingasa','じんがさ',10,10000,1,1,4,'足軽という、歩いてたたかった人たちが、頭を守るためにかぶった、かさです。鉄や、かたくした皮などで作られました。雨や日ざしも、よけることができました。','じんがさをかぶったのは、だれ？',['足軽という人たち','海賊','エジプトの王様']],
+['eboshi','えぼし',10,10000,1,1,4,'ぬのや紙に、うるしという木のしるをぬって作った、黒いぼうしです。昔は、大人の男の人が、ふだんからかぶっていました。さむらいが、かぶとの下にかぶることもありました。','えぼしは、何をぬって作った？',['うるし','はちみつ','絵の具']],
+['amigasa','あみがさ',10,10000,1,1,4,'草のくきなどをあんで作った、かさです。顔がかくれる深いものもありました。さむらいが、だれなのかを知られずに出かけたいときにも使いました。','深いあみがさをかぶると、どうなる？',['顔がかくれる','空を飛べる','足が速くなる']],
+['hachigane','はちがね',20,10000,1,1,3,'ぬのに鉄の板をつけた物です。はちまきのように頭にまいて、ひたいを守りました。かぶとより軽いので、動きやすいのがよい所です。','はちがねの、よい所は？',['軽くて動きやすい','暗い所で光る','あまいにおいがする']],
+['menpo','さむらいの面',50,10000,1,1,3,'「めんぽう」ともいいます。かぶとといっしょに、顔につけて守る物です。こわい顔の形に作って、ひげをつけたものもあります。','さむらいの面は、どこを守る物？',['顔','足','せなか']],
+['usagikabuto','うさぎの耳のかぶと',80,10000,1.2,2,2,'長い耳の形のかざりがついた、かわったかぶとです。本当に作られたものが、今も残っています。さむらいは、動物や貝など、いろいろな形のかぶとを作って、目立とうとしました。','このかぶとのかざりは、何の形？',['うさぎの耳','ゾウの鼻','魚のひれ']],
 ['sunstone','太陽のかけら',100,10000,1,1,1,'でんせつの宝物です（ゲームだけの物です）。太陽のように、自分で光りつづけます。本物の太陽はとても熱く、表面でも、およそ六千度もあります。','本物の太陽の表面は、どのくらい熱い？',['およそ六千度','およそ百度','およそ十度']],
 ['moondrop','月のしずく',300,10000,1,1,1,'でんせつの宝物です（ゲームだけの物です）。夜になると、青白く光ります。本物の月は、自分では光っていません。太陽の光をはね返して、光って見えます。','本物の月が光って見えるのは、なぜ？',['太陽の光をはね返すから','火がもえているから','電気がつくから']],
 ['dragonorb','竜の玉',600,10000,1,1,1,'でんせつの宝物です（ゲームだけの物です）。洞窟のいちばん奥で、竜が守っていたといわれます。竜は昔の人が考えた生き物で、日本では、雨をふらせると考えられていました。','竜は、何をふらせると考えられていた？',['雨','お金','花']],
@@ -94,8 +100,8 @@ export const FINDS=[
 const JEWEL=new Set(['garnet','silver','gold','ruby','emerald','sapphire','diamond','topaz','opal','aquamarine','platinum','jade','lapis','moonstone','alexandrite','reddiamond','tanzanite','tourmaline','rhodochrosite','benitoite','bluediamond','painite']);
 export const isJewel=k=>JEWEL.has(baseOf(k));
 /* 海賊の物は、1回の探検に かならず1つはある。図鑑では、ほかの昔の物といっしょに1つにまとめる */
-const PIRATE=new Set(['piratemap','doubloon','cutlass','spyglass','seacompass','pirateflag']),OLD=new Set([...PIRATE,'pot','oldcoin','magatama','haniwa','arrowhead','dogu','dotaku','bronzemirror','kabuto','koban','claytablet','greekvase','pharaohmask']);
-export const isPirate=k=>PIRATE.has(baseOf(k)),isOld=k=>OLD.has(baseOf(k));
+const PIRATE=new Set(['piratemap','doubloon','cutlass','spyglass','seacompass','pirateflag']),SAMURAI=new Set(['kabuto','jingasa','eboshi','amigasa','hachigane','menpo','usagikabuto']),OLD=new Set([...PIRATE,...SAMURAI,'pot','oldcoin','magatama','haniwa','arrowhead','dogu','dotaku','bronzemirror','koban','claytablet','greekvase','pharaohmask']);
+export const isPirate=k=>PIRATE.has(baseOf(k)),isSamurai=k=>SAMURAI.has(baseOf(k)),isOld=k=>OLD.has(baseOf(k));
 /* 伝説の宝物。ごくまれに出る。大きな・きらきらは ない */
 const LEGEND=new Set(['sunstone','moondrop','dragonorb','rainbowdrop','earthheart']);
 export const isLegend=k=>LEGEND.has(k);
